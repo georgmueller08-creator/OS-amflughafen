@@ -1,0 +1,3578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Protokoll APP v1.0</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<style>
+:root {
+  --primary: #004080;
+  --light-blue: #e8eef5;
+  --border: #d8e1ed;
+  --bg: #f4f6fa;
+  --white: #ffffff;
+  --green: #2e7d32;
+  --green-light: #e8f5e9;
+  --red: #c62828;
+  --red-light: #ffebee;
+  --yellow: #f57f17;
+  --yellow-light: #fff8e1;
+  --gray: #757575;
+  --gray-light: #eeeeee;
+  --text: #1a2535;
+  --text-light: #546e7a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; }
+body { overflow: hidden; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.screen.active { display: flex; flex-direction: column; }
+.screen-inner { flex: 1; display: flex; flex-direction: column; }
+
+/* ===== HEADER ===== */
+.app-header { background: var(--primary); color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.app-header h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.3px; }
+.app-header .header-actions { display: flex; gap: 8px; }
+.btn-icon { background: none; border: none; color: white; font-size: 1.2rem; padding: 8px; cursor: pointer; border-radius: 8px; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.btn-icon:hover { background: rgba(255,255,255,0.15); }
+
+/* ===== CARDS & SECTIONS ===== */
+.card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); margin: 12px 16px; padding: 0; overflow: hidden; }
+.card-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.card-section:last-child { border-bottom: none; }
+.section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--primary); margin-bottom: 12px; }
+.field-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field-row:last-child { margin-bottom: 0; }
+.field-row label { font-size: 0.82rem; color: var(--text-light); font-weight: 500; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-grid .field-row { margin-bottom: 0; }
+
+/* ===== INPUTS ===== */
+input[type=text], input[type=date], input[type=time], input[type=number], input[type=password], textarea, select {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 1rem; font-family: inherit; background: var(--white); color: var(--text);
+  min-height: 44px; appearance: none; -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0,64,128,0.12); }
+input[readonly] { background: var(--light-blue); color: var(--text-light); }
+textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23546e7a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+/* ===== BUTTONS ===== */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: 10px; border: none; cursor: pointer; font-size: 1rem; font-weight: 600; font-family: inherit; min-height: 50px; transition: opacity 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: var(--light-blue); color: var(--primary); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { opacity: 0.9; }
+.btn-red { background: var(--red); color: white; }
+.btn-red:hover { opacity: 0.9; }
+.btn-yellow { background: #f9a825; color: white; }
+.btn-gray { background: var(--gray-light); color: var(--gray); cursor: not-allowed; }
+.btn-full { width: calc(100% - 32px); margin: 0 16px; }
+.btn-block { width: 100%; }
+
+/* ===== LOCK SCREEN ===== */
+#scr-lock { background: var(--primary); }
+#scr-lock .screen-inner { align-items: center; justify-content: center; padding: 24px 16px; }
+.lock-logo { color: rgba(255,255,255,0.9); font-size: 3.5rem; margin-bottom: 8px; }
+.lock-title { color: white; font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+.lock-subtitle { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 32px; }
+.pin-display { display: flex; gap: 12px; margin-bottom: 28px; }
+.pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.7); background: transparent; transition: background 0.15s; }
+.pin-dot.filled { background: white; border-color: white; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 80px); gap: 10px; }
+.pin-btn { width: 80px; height: 80px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); color: white; font-size: 1.5rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.12s; }
+.pin-btn:active { background: rgba(255,255,255,0.3); }
+.pin-btn.pin-del { font-size: 1.1rem; }
+.pin-btn.pin-ok { background: rgba(255,255,255,0.25); }
+.pin-error { color: #ff6b6b; font-size: 0.95rem; margin-top: 16px; min-height: 24px; font-weight: 600; }
+
+/* ===== SETUP ===== */
+#scr-setup .screen-inner { align-items: center; justify-content: center; padding: 24px; }
+.setup-icon { font-size: 3rem; color: var(--primary); margin-bottom: 12px; }
+.setup-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; text-align: center; }
+.setup-desc { font-size: 0.95rem; color: var(--text-light); margin-bottom: 24px; text-align: center; }
+.setup-form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ===== MENU ===== */
+.menu-logo { display: flex; flex-direction: column; align-items: center; padding: 28px 16px 16px; }
+.menu-logo-icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 8px; }
+.menu-logo-text { font-size: 0.85rem; color: var(--text-light); }
+.menu-buttons { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+.draft-banner { background: var(--yellow-light); border: 1.5px solid #f9a825; border-radius: 10px; margin: 0 16px 12px; padding: 12px 14px; }
+.draft-banner p { font-size: 0.88rem; color: #7a5000; margin-bottom: 8px; }
+.draft-banner .draft-info { font-weight: 600; font-size: 0.92rem; color: var(--text); }
+.draft-actions { display: flex; gap: 8px; margin-top: 10px; }
+.draft-actions .btn { flex: 1; padding: 10px; font-size: 0.9rem; min-height: 44px; }
+.menu-footer { text-align: center; padding: 20px 16px; color: var(--text-light); font-size: 0.8rem; }
+
+/* ===== SCAN ===== */
+.scan-area { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px; }
+.qr-video-wrap {
+  position: relative; width: 100%; max-width: 380px;
+  border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 1;
+}
+.qr-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qr-scan-line {
+  position: absolute; left: 12%; right: 12%; height: 2px;
+  background: rgba(30,180,255,.85); box-shadow: 0 0 8px rgba(30,180,255,.8);
+  animation: qrScanAnim 2s ease-in-out infinite; pointer-events: none;
+}
+@keyframes qrScanAnim { 0%,100%{top:14%} 50%{top:80%} }
+.qr-corner {
+  position: absolute; width: 18%; height: 18%;
+  border-color: rgba(255,255,255,.9); border-style: solid; border-width: 0;
+  pointer-events: none;
+}
+.qr-corner.tl { top:8%; left:8%;   border-top-width:3px; border-left-width:3px;  border-radius:4px 0 0 0; }
+.qr-corner.tr { top:8%; right:8%;  border-top-width:3px; border-right-width:3px; border-radius:0 4px 0 0; }
+.qr-corner.bl { bottom:8%; left:8%;  border-bottom-width:3px; border-left-width:3px;  border-radius:0 0 0 4px; }
+.qr-corner.br { bottom:8%; right:8%; border-bottom-width:3px; border-right-width:3px; border-radius:0 0 4px 0; }
+.scan-hint { font-size: 0.82rem; color: #6b7280; text-align: center; margin: 0; }
+.scan-result { width: 100%; }
+.result-box { border-radius: 10px; padding: 14px; margin-top: 8px; }
+.result-box.success { background: var(--green-light); border: 1.5px solid #81c784; }
+.result-box.error { background: var(--red-light); border: 1.5px solid #ef9a9a; }
+.result-box h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+.result-box.success h3 { color: var(--green); }
+.result-box.error h3 { color: var(--red); }
+.fach-radio-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.fach-radio { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: white; cursor: pointer; }
+.fach-radio input[type=radio] { width: 20px; height: 20px; accent-color: var(--primary); }
+.fach-radio label { font-size: 0.95rem; cursor: pointer; flex: 1; }
+.fach-radio.selected { border-color: var(--primary); background: var(--light-blue); }
+
+/* ===== MANUAL ===== */
+#scr-manual .screen-inner { overflow-y: auto; }
+
+/* ===== PROTOKOLLANT ===== */
+.prot-list { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+.prot-option { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 10px; border: 1.5px solid var(--border); background: white; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.prot-option input[type=radio] { width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0; }
+.prot-option label { font-size: 1rem; cursor: pointer; flex: 1; }
+.prot-option.selected { border-color: var(--primary); background: var(--light-blue); }
+.prot-custom { padding: 0 16px; margin-top: 10px; }
+
+/* ===== FORM ===== */
+#scr-form { padding-top: 0 !important; }
+#scr-form .screen-inner { overflow: hidden; }
+.form-header { background: var(--slot-accent, var(--primary)); color: white; padding: max(12px, env(safe-area-inset-top)) 12px 12px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.form-header h2 { font-size: 1rem; font-weight: 600; flex: 1; line-height: 1.3; }
+.form-header .fach-label { font-size: 0.9rem; font-weight: 700; }
+.form-header .datum-label { font-size: 0.8rem; opacity: 0.85; }
+/* Stepper-Wrap: feste Pfeile links/rechts + scrollbare Chip-Reihe in der Mitte */
+.stepper-wrap { background: var(--slot-accent, var(--primary)); border-bottom: 2px solid rgba(255,255,255,0.15); flex-shrink: 0; display: flex; align-items: stretch; }
+.stepper-nav { flex-shrink: 0; width: 38px; border: none; background: rgba(255,255,255,0.12); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 8px 0; transition: background 0.12s; -webkit-tap-highlight-color: transparent; }
+.stepper-nav:active { background: rgba(255,255,255,0.28); }
+.stepper-nav:disabled { opacity: 0.3; cursor: default; }
+.stepper-scroll { flex: 1; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; min-width: 0; }
+.stepper-scroll::-webkit-scrollbar { display: none; }
+.stepper { display: flex; align-items: stretch; padding: 0 6px 8px; gap: 4px; width: max-content; min-width: 100%; }
+.step-btn { padding: 5px 12px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.4); background: transparent; color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 600; cursor: pointer; min-height: 38px; white-space: nowrap; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.step-btn.active { background: white; color: var(--slot-accent, var(--primary)); border-color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transform: scale(1.04); }
+.step-btn.done { background: rgba(46,125,50,0.65); color: white; border-color: rgba(46,125,50,0.9); }
+.step-btn.todo { opacity: 0.72; }
+/* SuS-Chips: Nummer oben (klein), Name+Klasse darunter */
+.step-btn-sus .step-num { font-size: 0.66rem; opacity: 0.75; font-weight: 700; }
+.step-btn-sus .step-name { font-size: 0.8rem; font-weight: 600; }
+.step-btn-sus.active .step-num { opacity: 0.9; }
+.step-btn-sus .step-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #6ee7a0; margin-left: 4px; vertical-align: middle; }
+.step-btn-add { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); }
+.step-btn-fertig { background: rgba(46,125,50,0.5); border-color: rgba(46,125,50,0.8); }
+.form-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.form-content { padding-bottom: 24px; }
+/* ===== Multi-Protokoll: Slot-Tabs im Header ===== */
+.slot-tabs { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 8px; }
+.slot-single { flex: 1; min-width: 0; }
+.slot-single .fach-label { font-size: 0.9rem; font-weight: 700; }
+.slot-single .datum-label { font-size: 0.8rem; opacity: 0.85; }
+.slot-tabrow { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: flex-end; }
+.slot-tabrow::-webkit-scrollbar { display: none; }
+.slot-tab { flex-shrink: 0; display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 13px 13px 0 0; border: none; background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.9); font-size: 0.86rem; font-weight: 700; cursor: pointer; max-width: 46vw; white-space: nowrap; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.15s; }
+.slot-tab .slot-tab-lbl { overflow: hidden; text-overflow: ellipsis; }
+.slot-tab .slot-tab-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tab-col, #fff); box-shadow: 0 0 0 2px rgba(255,255,255,0.55); flex-shrink: 0; }
+.slot-tab.active { background: var(--white); color: var(--tab-col, var(--primary)); box-shadow: 0 -2px 8px rgba(0,0,0,0.18); }
+.slot-tab.active .slot-tab-dot { box-shadow: none; }
+.slot-add { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.14); color: #fff; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.slot-add:active { background: rgba(255,255,255,0.3); }
+
+/* Grade inputs */
+.grade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grade-box { display: flex; flex-direction: column; gap: 6px; background: var(--light-blue); border-radius: 10px; padding: 12px; }
+.grade-box label { font-size: 0.78rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+.grade-box input { font-size: 1.5rem; font-weight: 700; text-align: center; color: var(--primary); border: 2px solid var(--border); border-radius: 8px; padding: 8px; height: 56px; }
+.grade-box input:focus { border-color: var(--primary); }
+
+/* Toggle text/draw */
+.toggle-bar { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1.5px solid var(--border); width: fit-content; margin-bottom: 10px; }
+.toggle-btn { padding: 8px 18px; border: none; background: var(--white); color: var(--text-light); font-size: 0.9rem; font-weight: 600; cursor: pointer; min-height: 40px; transition: all 0.15s; }
+.toggle-btn.active { background: var(--primary); color: white; }
+
+/* Zeichen-Counter für Aufgabenstellung/Verlauf
+   - Standard: dezenter Hinweis in Grau
+   - .nc-near: ab 85% in Orange (frühe Warnung)
+   - .nc-over: über MAX in Rot mit fettem Warntext */
+.notiz-counter { font-size: 0.78rem; color: var(--text-light); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.notiz-counter .nc-warn { display: none; color: var(--red); font-weight: 600; }
+.notiz-counter.nc-near { color: var(--yellow); }
+.notiz-counter.nc-near .nc-count { font-weight: 700; }
+.notiz-counter.nc-over { color: var(--red); font-weight: 700; }
+.notiz-counter.nc-over .nc-warn { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Canvas */
+.sig-canvas-wrap { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: white; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sig-canvas-wrap canvas { touch-action: none; }
+/* Während aktiven Zeichnens: Text-Selektion + Scroll global unterbinden (iPad-Stylus) */
+body.drawing-lock, body.drawing-lock * { user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; }
+canvas { display: block; touch-action: none; cursor: crosshair; }
+.canvas-toolbar { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.btn-small { padding: 6px 14px; font-size: 0.82rem; min-height: 36px; border-radius: 6px; border: 1.5px solid var(--border); background: white; color: var(--text-light); cursor: pointer; font-family: inherit; }
+.btn-small:hover { background: var(--gray-light); }
+/* Canvas-Einstellungen Toolbar */
+.cv-colors { display: flex; gap: 5px; align-items: center; }
+.cv-col { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; transition: border-color .15s; }
+.cv-col.cv-col-active { border-color: var(--primary); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
+.cv-toggle { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--text-light); cursor: pointer; white-space: nowrap; }
+.cv-width { display: flex; align-items: center; gap: 5px; }
+.cv-width input[type=range] { width: 65px; accent-color: var(--primary); }
+
+/* Checkboxes */
+.checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+.checkbox-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: white; cursor: pointer; }
+.checkbox-item input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0; }
+.checkbox-item label { font-size: 0.95rem; cursor: pointer; }
+
+/* Tab done button */
+.tab-done-btn { margin: 16px 16px 8px; }
+
+/* ===== FINISH ===== */
+.finish-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.finish-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: white; border: 1.5px solid var(--border); cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.finish-item:hover { background: var(--light-blue); border-color: var(--primary); }
+.finish-item:active { transform: scale(0.99); }
+.finish-item .fi-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+.finish-item .fi-icon.ok { background: var(--green-light); color: var(--green); }
+.finish-item .fi-icon.miss { background: var(--yellow-light); color: var(--yellow); }
+.finish-item .fi-main { flex: 1; min-width: 0; }
+.finish-item .fi-label { font-size: 0.92rem; font-weight: 500; }
+.finish-item .fi-kl { font-size: 0.78rem; color: var(--text-light); font-weight: 400; }
+.finish-item .fi-missing { font-size: 0.74rem; color: var(--yellow); margin-top: 2px; }
+.finish-item .fi-status { font-size: 0.8rem; color: var(--text-light); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.finish-item .fi-note { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: var(--green-light); color: var(--green); font-weight: 700; font-size: 0.85rem; }
+.finish-item .fi-chevron { color: var(--text-light); opacity: 0.5; font-size: 0.75rem; }
+/* Fortschritts-Anzeige */
+.finish-progress { padding: 4px 2px 10px; }
+.finish-progress .fp-text { font-size: 0.85rem; color: var(--text-light); margin-bottom: 6px; }
+.finish-progress .fp-text b { color: var(--text); }
+.finish-progress .fp-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.finish-progress .fp-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s; }
+.finish-actions { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+/* Kompakte sekundäre Export-Aktionen als Icon-Button-Reihe */
+.finish-actions-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fa-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 9px 3px; border-radius: 10px; border: 1.5px solid var(--border); background: white; color: var(--primary); font-size: 0.7rem; font-weight: 600; cursor: pointer; min-height: 56px; transition: background 0.12s, transform 0.1s; -webkit-tap-highlight-color: transparent; }
+.fa-action i { font-size: 1.15rem; }
+.fa-action:hover { background: var(--light-blue); }
+.fa-action:active { transform: scale(0.96); }
+.fa-action-disabled, .fa-action-disabled:hover { color: var(--gray); background: var(--gray-light); cursor: not-allowed; opacity: 0.6; transform: none; }
+.back-link { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: var(--primary); font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; }
+
+/* ===== MODAL ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: white; border-radius: 16px; width: 100%; max-width: 440px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+.modal-body { padding: 16px 20px; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.modal-footer .btn { padding: 10px 20px; font-size: 0.95rem; min-height: 44px; }
+
+/* ===== SAVE INDICATOR ===== */
+#save-indicator { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 16px; background: rgba(46,125,50,0.96); color: white; border-radius: 12px; padding: 9px 14px; font-size: 0.82rem; font-weight: 600; z-index: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; display: flex; align-items: flex-start; gap: 8px; max-width: 290px; box-shadow: 0 4px 16px rgba(0,0,0,0.28); }
+#save-indicator.visible { opacity: 1; }
+#save-indicator i { margin-top: 1px; flex-shrink: 0; }
+#save-indicator .si-txt { display: flex; flex-direction: column; line-height: 1.3; }
+#save-indicator .si-sub { font-weight: 400; font-size: 0.72rem; opacity: 0.92; margin-top: 2px; }
+
+/* ===== PRINT AREA (ANL4/ANL5 Formular-Replika v4) ===== */
+#print-area { display: none; font-size: 0; }
+#print-area > * { font-size: 9pt; }
+.anl-page {
+  width: 210mm; height: 285mm; max-height: 285mm;
+  padding: 13mm 13mm 13mm 13mm;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8pt; line-height: 1.3;
+  position: relative; background: #fff; color: #000;
+  margin: 0 auto 8px auto;
+  overflow: hidden;
+  page-break-inside: avoid; break-inside: avoid;
+}
+.anl-student-block { page-break-inside: avoid; break-inside: avoid; }
+.anl-anlage-nr { position: absolute; top: 10mm; right: 14mm; text-align: right; font-size: 9pt; line-height: 1.4; }
+
+/* --- Cover-Page --- */
+.anl-schule-box { border: 1.5px solid #000; display: flex; align-items: stretch; min-height: 16mm; margin-top: 10mm; }
+.anl-schule-left { flex: 1; padding: 1.5mm 3mm; }
+.anl-schule-left .lbl { font-size: 7.5pt; }
+.anl-schule-left .val { font-size: 9pt; margin-top: 1mm; padding-left: 3mm; }
+.anl-schule-right { min-width: 38mm; padding: 1.5mm 3mm; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.anl-schule-right .val { font-size: 9pt; border-bottom: 1px solid #000; padding: 0 6px 1px 6px; min-width: 28mm; text-align: center; }
+.anl-schule-right .lbl { font-size: 7.5pt; margin-top: 0.5mm; text-align: center; }
+
+.anl-titel-box { border: 1.5px solid #000; border-top: none; padding: 3mm 6mm 3mm 6mm; }
+.anl-titel { text-align: center; font-size: 12pt; font-weight: bold; margin-bottom: 2mm; }
+.anl-cb-row { display: flex; gap: 3mm; margin: 0 0 2mm 0; align-items: flex-start; padding-left: 2mm; }
+.anl-cb-prefix { width: 11mm; flex-shrink: 0; font-size: 9pt; }
+.anl-cb { display: inline-flex; align-items: center; justify-content: center; width: 11px; height: 11px; border: 1px solid #000; vertical-align: middle; flex-shrink: 0; line-height: 1; margin-right: 3mm; margin-top: 1px; }
+.anl-cb-label { flex: 1; font-size: 9pt; line-height: 1.35; }
+.anl-cb-label b { font-weight: bold; }
+.anl-fach-zeile { display: flex; gap: 4mm; margin-top: 3mm; align-items: flex-end; padding-left: 2mm; }
+.anl-fach-zeile .lbl { font-size: 9pt; }
+.anl-ul { display: inline-block; border-bottom: 1px solid #000; padding: 0 3px 1px 3px; min-width: 80px; text-align: center; }
+
+/* Nummerierte Liste (1-4) – Spaltenbreite knapp, damit Punkt 2/3 natürlich umbrechen */
+.anl-num-box { border: 1.5px solid #000; border-top: none; padding: 2.5mm 3mm; }
+.anl-num-item { display: flex; gap: 2mm; margin-bottom: 1.5mm; line-height: 1.35; font-size: 9pt; align-items: flex-start; }
+.anl-num { min-width: 5mm; flex-shrink: 0; }
+.anl-num-text { flex: 1; }
+.anl-num-uhr { display: flex; justify-content: flex-end; flex-shrink: 0; }
+.anl-num-uhr .anl-ul { min-width: 60px; }
+.anl-num-uhr .lbl { margin-left: 2mm; align-self: center; }
+.anl-hilfsmittel-box { border: 1px solid #000; margin-top: 2mm; min-height: 22mm; padding: 2mm 3mm; white-space: pre-wrap; word-break: break-word; font-size: 9pt; }
+
+/* Mitglieder (max 4 Zeilen: 1 Header + 3 Daten) */
+.anl-mitg-box { border: 1.5px solid #000; border-top: none; padding: 3mm 6mm; }
+.anl-mitg-label { font-size: 9pt; margin-bottom: 2mm; }
+.anl-mitg-tbl { width: 172mm; border-collapse: collapse; table-layout: fixed; }
+.anl-mitg-tbl th, .anl-mitg-tbl td { border: 1px solid #000; padding: 0.3mm 3mm; font-size: 9pt; vertical-align: middle; height: 8mm; box-sizing: border-box; overflow: hidden; }
+.anl-mitg-tbl td > .mitg-cell { height: 7mm; overflow: hidden; display: flex; align-items: center; }
+.anl-mitg-tbl td > .mitg-cell-sig { justify-content: center; }
+.anl-mitg-tbl td > .mitg-cell-sig .anl-sig-img { max-height: 7mm; }
+.anl-mitg-tbl th { font-weight: bold; text-align: center; background: #fff; }
+.anl-mitg-tbl .name-col { width: 100mm; }
+.anl-mitg-tbl .sig-col  { width: 72mm; text-align: center; }
+.anl-sig-img {
+  mix-blend-mode: multiply;
+  display: block;          /* statt inline-block → KEIN Baseline-Gap mehr */
+  margin: 0 auto;          /* horizontal zentriert in der Zelle */
+  max-width: 100%;
+  max-height: 100%;        /* respektiert Zell-Innenhöhe */
+  object-fit: contain;
+  filter: url(#sig-thicken);
+}
+
+.anl-bem-box { border: 1.5px solid #000; border-top: none; padding: 3mm 6mm; }
+.anl-bem-label { font-size: 9pt; margin-bottom: 2mm; }
+.anl-bem-area { border: 1px solid #000; min-height: 20mm; padding: 2mm 3mm; white-space: pre-wrap; word-break: break-word; font-size: 9pt; }
+
+.anl-footer-box { border: 1.5px solid #000; border-top: none; padding: 2.5mm 6mm 3mm 6mm; min-height: 28mm; position: relative; }
+.anl-footer-datum { font-size: 9pt; }
+.anl-footer-datum .anl-ul { min-width: 35mm; margin-left: 3mm; }
+.anl-footer-bottom { position: absolute; left: 6mm; right: 6mm; bottom: 2.5mm; display: flex; align-items: flex-end; gap: 4mm; }
+.anl-siegel-col { flex: 0 0 46mm; text-align: center; }
+.anl-siegel-spacer { height: 14mm; }
+.anl-siegel-line { border-top: 1px solid #000; padding-top: 1mm; font-size: 7pt; }
+.anl-untersch-col { flex: 1; padding-bottom: 1mm; }
+.anl-untersch-inner { max-width: 92mm; margin: 0 auto; text-align: center; }
+.anl-untersch-img-wrap { height: 11mm; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1mm; }
+.anl-untersch-line { border-top: 1px solid #000; padding-top: 1mm; font-size: 7pt; }
+
+.anl-fn-page1 { position: absolute; left: 17mm; bottom: 6mm; font-size: 7pt; }
+
+/* --- Schüler-Seite (Anlage zum Protokoll) --- */
+.anl-stud-titel-box { border: 1.5px solid #000; border-bottom: none; padding: 1mm 4mm; margin-top: 10mm; }
+.anl-stud-titel { font-weight: bold; font-size: 9pt; }
+.anl-stud-titel .anl-ul { font-weight: normal; min-width: 80px; margin-left: 2mm; }
+
+/* Master-Block für 1 Prüfling – durchgehender Rahmen, flex für Aufgabenstellung-Dehnung */
+.anl-student-block {
+  border: 1.5px solid #000;
+  display: flex; flex-direction: column;
+  height: 113mm;  /* fest – 1 Zeile kompakter, garantiert keine Leerseiten zw. Inhaltsseiten */
+}
+.anl-student-block > * { flex-shrink: 0; }
+.anl-student-block .anl-aufg-box { flex: 1 1 0; min-height: 0; }
+.anl-student-block > * + * { border-top: 1px solid #000; }
+.anl-erwerb-box + .anl-zmp-box { border-top-width: 1.5px; }
+.anl-zmp-box + .anl-aufg-box { border-top-width: 1.5px; }
+
+.anl-student-block table { width: 183mm; border-collapse: collapse; table-layout: fixed; }
+.anl-student-block table td, .anl-student-block table th {
+  border: 1px solid #000; padding: 1mm 2.5mm; vertical-align: middle; font-size: 8.5pt;
+  box-sizing: border-box; overflow: hidden;
+}
+.anl-student-block table tr:first-child td, .anl-student-block table tr:first-child th { border-top: 0; }
+.anl-student-block table tr:last-child td, .anl-student-block table tr:last-child th { border-bottom: 0; }
+.anl-student-block table tr td:first-child, .anl-student-block table tr th:first-child { border-left: 0; }
+.anl-student-block table tr td:last-child, .anl-student-block table tr th:last-child { border-right: 0; }
+
+.anl-stud-tbl .lfd-col { width: 18mm; text-align: center; vertical-align: middle; padding: 1.5mm 2mm; box-sizing: border-box; }
+.anl-stud-tbl .name-col { width: 80mm; vertical-align: top; padding: 1.5mm 3mm; box-sizing: border-box; }
+.anl-stud-tbl .right-col { width: 85mm; padding: 0; vertical-align: top; box-sizing: border-box; }
+.anl-stud-tbl tr:first-child { height: 6.5mm; }
+.anl-stud-tbl tr:nth-child(2) { height: 13mm; }
+.anl-stud-tbl .hdr-lbl { font-size: 7.5pt; line-height: 1.15; white-space: nowrap; }
+.anl-stud-tbl .lfd-col .hdr-lbl { text-align: center; }
+.anl-stud-tbl .name-col .hdr-lbl { text-align: left; }
+.anl-stud-tbl .lfd-val { font-size: 11pt; font-weight: bold; text-align: center; padding-top: 1.5mm; }
+.anl-stud-tbl .name-val { font-size: 9pt; padding-top: 2mm; }
+.anl-stud-tbl .right-col .right-row {
+  display: grid;
+  grid-template-columns: 45mm 38mm;
+  gap: 2mm; align-items: center; height: 6.5mm; box-sizing: border-box;
+  padding: 0 0 0 3mm; border-bottom: 1px solid #000;
+}
+.anl-stud-tbl .right-col .right-row:last-child { border-bottom: none; }
+.anl-stud-tbl .right-col .right-row .lbl { font-size: 8.5pt; white-space: nowrap; }
+.anl-stud-tbl .right-col .right-row .val-unit { font-size: 8.5pt; white-space: nowrap; }
+.anl-stud-tbl .right-col .right-row .val-unit .anl-ul {
+  min-width: 14mm; display: inline-block; text-align: center; margin-right: 2mm;
+}
+
+.anl-erwerb-box { padding: 2mm 0 2mm 4mm; }
+.anl-erwerb-row {
+  display: grid;
+  grid-template-columns: 22mm 1fr 22mm;
+  align-items: center;
+  margin-bottom: 1mm;
+}
+.anl-erwerb-row:last-child { margin-bottom: 0; }
+.anl-erwerb-lbl { font-size: 9pt; }
+.anl-erwerb-text { font-size: 9pt; }
+.anl-erwerb-cb { justify-self: start; }
+
+.anl-zmp-box {
+  padding: 1mm 0 1mm 4mm;
+  display: grid;
+  grid-template-columns: 22mm 1fr 22mm;
+  align-items: center;
+}
+.anl-zmp-text { grid-column: 1 / 3; font-size: 8.5pt; }
+.anl-zmp-cb { grid-column: 3; justify-self: start; }
+
+.anl-aufg-box {
+  padding: 1.5mm 4mm 1.5mm 4mm;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.anl-aufg-label { font-size: 8.5pt; margin-bottom: 1mm; font-weight: bold; flex-shrink: 0; }
+.anl-aufg-text {
+  font-size: 8.5pt; line-height: 1.4;
+  flex: 1 1 0; min-height: 0; overflow: hidden;
+  white-space: pre-wrap; word-wrap: break-word;
+  padding: 0; border: none;
+}
+
+.anl-noten-tbl { width: 183mm; border-collapse: collapse; table-layout: fixed; }
+.anl-noten-tbl tr { height: 9mm; }
+.anl-noten-tbl td { text-align: center; vertical-align: middle; padding: 0.5mm 1mm; box-sizing: border-box; overflow: hidden; }
+.anl-noten-tbl .anl-noten-lbl { font-size: 7pt; line-height: 1.1; }
+.anl-noten-tbl .anl-noten-val { font-size: 9pt; font-weight: bold; line-height: 1.1; padding-top: 0.3mm; min-height: 3mm; }
+.anl-noten-tbl .anl-noten-sig { padding: 0.3mm 1mm; vertical-align: middle; }
+
+.anl-fn { font-size: 6.5pt; margin-top: 3mm; line-height: 1.3; white-space: nowrap; }
+.anl-fn-bottom { position: absolute; left: 17mm; right: 15mm; bottom: 5mm; }
+.anl-fn-bottom .anl-fn { margin-top: 0; }
+.anl-fn-bottom .anl-fn + .anl-fn { margin-top: 0.8mm; }
+
+.anl-noten-tbl-full { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.anl-noten-tbl-full th, .anl-noten-tbl-full td { border: 1px solid #000; padding: 5px 8px; font-size: 9pt; }
+.anl-noten-tbl-full th { background: #eee; font-weight: bold; }
+
+.penw-btn { background: rgba(255,255,255,.12); border: none; color: #fff; padding: 7px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.penw-btn.penw-active { background: #1d4ed8; font-weight: 700; }
+
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; }
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block !important; margin: 0 !important; padding: 0 !important; }
+  .anl-page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .anl-page:last-child { page-break-after: auto; break-after: auto; }
+  @page {
+    size: 210mm 297mm;
+    margin: 0;
+    padding: 0;
+    /* Versuch, Browser-Header/Footer zu unterdrücken (Safari iOS ignoriert oft, schadet aber nicht) */
+    @top-left     { content: ""; }
+    @top-center   { content: ""; }
+    @top-right    { content: ""; }
+    @bottom-left  { content: ""; }
+    @bottom-center{ content: ""; }
+    @bottom-right { content: ""; }
+  }
+}
+
+/* ===== UTILITY ===== */
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mb8 { margin-bottom: 8px; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-light); font-size: 0.85rem; }
+.divider { height: 1px; background: var(--border); margin: 8px 0; }
+.hidden { display: none !important; }
+.badge-done { background: var(--green-light); color: var(--green); padding: 2px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SCREEN 1: LOCK
+     ============================================================ -->
+<div id="scr-lock" class="screen">
+  <div class="screen-inner">
+    <div class="lock-logo"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="lock-title">Protokoll APP</div>
+    <div class="lock-subtitle">Oberschule "Am Flughafen" Chemnitz</div>
+    <div class="pin-display" id="pin-display">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn pin-del" onclick="pinPress('DEL')"><i class="fa-solid fa-delete-left"></i></button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn pin-ok" onclick="pinPress('OK')"><i class="fa-solid fa-check"></i></button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 2: SETUP
+     ============================================================ -->
+<div id="scr-setup" class="screen">
+  <div class="screen-inner">
+    <div class="setup-icon"><i class="fa-solid fa-user-pen"></i></div>
+    <div class="setup-title">Herzlich willkommen!</div>
+    <div class="setup-desc">Bitte deinen Namen eingeben (z.B. Fr. Glatzel)</div>
+    <div class="setup-form">
+      <input type="text" id="setup-name" placeholder="Vor- und Nachname / Kuerzel" style="font-size:1.05rem;">
+      <button class="btn btn-primary" onclick="setupDone()"><i class="fa-solid fa-arrow-right"></i> Weiter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 3: MENU
+     ============================================================ -->
+<div id="scr-menu" class="screen">
+  <div class="screen-inner">
+    <div class="app-header">
+      <h1><i class="fa-solid fa-clipboard-list"></i> Protokoll APP</h1>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="openSettings()" title="Einstellungen"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </div>
+    <div class="menu-logo">
+      <div class="menu-logo-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+      <div class="menu-logo-text">Digitales Prüfungsprotokoll</div>
+    </div>
+    <div id="draft-banner" class="draft-banner hidden">
+      <p>Es wurde ein Entwurf gefunden:</p>
+      <div class="draft-info" id="draft-info"></div>
+      <div class="draft-actions">
+        <button class="btn btn-yellow" onclick="loadDraftFromStorage()"><i class="fa-solid fa-folder-open"></i> Weiter</button>
+        <button class="btn btn-secondary" onclick="discardDraft()"><i class="fa-solid fa-trash"></i> Neu</button>
+      </div>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn btn-primary btn-block" onclick="startFreshScan()">
+        <i class="fa-solid fa-qrcode"></i> QR-Code scannen
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="startFreshManual()">
+        <i class="fa-solid fa-keyboard"></i> Manuell starten
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="startFreshImport()">
+        <i class="fa-solid fa-folder-open"></i> Entwurf laden (.json)
+      </button>
+      <input type="file" id="json-import-file" accept=".json,application/json" class="hidden" onchange="importJSON(this.files[0])">
+    </div>
+    <div class="menu-footer">Version 1.0 | Oberschule "Am Flughafen" Chemnitz</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 4: SCAN
+     ============================================================ -->
+<div id="scr-scan" class="screen">
+  <div class="screen-inner">
+    <div class="app-header">
+      <button class="btn-icon" onclick="stopCameraAndShow('scr-menu')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h1>QR-Code scannen</h1>
+    </div>
+    <div class="scan-area">
+      <div class="qr-video-wrap" id="qr-video-wrap" style="display:none">
+        <video id="qr-video" autoplay playsinline muted></video>
+        <div class="qr-scan-line"></div>
+        <div class="qr-corner tl"></div>
+        <div class="qr-corner tr"></div>
+        <div class="qr-corner bl"></div>
+        <div class="qr-corner br"></div>
+      </div>
+      <p id="scan-hint" class="scan-hint">Kamera wird gestartet…</p>
+      <input type="file" id="qr-file-gallery" accept="image/*" class="hidden" onchange="handleQRFile(this.files[0])">
+      <button id="qr-gallery-btn" class="btn" style="width:100%;max-width:380px;background:#1a2535;color:#fff;border:none;font-size:0.95rem;padding:14px;" onclick="document.getElementById('qr-file-gallery').click()">
+        <i class="fa-solid fa-camera"></i> Stattdessen Bild / Screenshot wählen
+      </button>
+      <div class="scan-result" id="scan-result" style="max-width:380px;width:100%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 5: MANUAL
+     ============================================================ -->
+<div id="scr-manual" class="screen">
+  <div class="screen-inner">
+    <div class="app-header">
+      <button class="btn-icon" onclick="show('scr-menu')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h1>Manuell starten</h1>
+    </div>
+    <div class="card">
+      <div class="card-section">
+        <div class="section-title">Prüfungsfach</div>
+        <div class="field-grid">
+          <div class="field-row">
+            <label>Bezeichnung</label>
+            <input type="text" id="man-fach" placeholder="z.B. Deutsch">
+          </div>
+          <div class="field-row">
+            <label>Kuerzel</label>
+            <input type="text" id="man-kuerzel" placeholder="z.B. De">
+          </div>
+        </div>
+        <div class="field-row mt8">
+          <label>Prüfungstyp</label>
+          <select id="man-typ">
+            <option value="muendlich">mündlich</option>
+            <option value="en-praktisch">en-praktisch</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-title">Termin</div>
+        <div class="field-row">
+          <label>Datum</label>
+          <input type="date" id="man-datum">
+        </div>
+        <div class="field-row">
+          <label>Raum</label>
+          <input type="text" id="man-raum" placeholder="z.B. 203">
+        </div>
+        <div class="field-row">
+          <label>Vorbereitungsraum</label>
+          <input type="text" id="man-vorbraum" placeholder="z.B. 201">
+        </div>
+        <div class="field-row">
+          <label>Vorbereitungsaufsicht</label>
+          <input type="text" id="man-vorbaufsicht" placeholder="Name">
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-title">Prüfungsausschuss</div>
+        <div class="field-row">
+          <label>Vorsitz</label>
+          <input type="text" id="man-vorsitz" placeholder="Name">
+        </div>
+        <div class="field-row">
+          <label>Prüfender Lehrer</label>
+          <input type="text" id="man-pruefer" placeholder="Name">
+        </div>
+        <div class="field-row">
+          <label>Beisitzer</label>
+          <input type="text" id="man-beisitzer" placeholder="Name">
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-title">Prüflinge</div>
+        <div class="field-row">
+          <label>Anzahl Prüflinge</label>
+          <input type="number" id="man-anzahl" min="1" max="20" value="1">
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px 24px;">
+      <button class="btn btn-primary btn-block" onclick="startManual()">
+        <i class="fa-solid fa-arrow-right"></i> Weiter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 6: PROTOKOLLANT
+     ============================================================ -->
+<div id="scr-protokollant" class="screen">
+  <div class="screen-inner">
+    <div class="app-header">
+      <button class="btn-icon" onclick="show('scr-menu')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h1>Protokollfuehrung</h1>
+    </div>
+    <div style="padding:16px;">
+      <p style="color:var(--text-light);margin-bottom:16px;font-size:0.95rem;">Wer fuehrt das Protokoll?</p>
+    </div>
+    <div class="prot-list" id="prot-list"></div>
+    <div class="prot-custom mt12">
+      <div class="field-row">
+        <label style="font-size:0.85rem;color:var(--text-light);">Oder anderen Namen eingeben:</label>
+        <input type="text" id="prot-custom-name" placeholder="Freier Name..." oninput="selectCustomProt()">
+      </div>
+    </div>
+    <div style="padding:16px;margin-top:8px;">
+      <button class="btn btn-primary btn-block" onclick="confirmProtokollant()">
+        <i class="fa-solid fa-pen"></i> Weiter als Protokollfuehrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 7: FORM
+     ============================================================ -->
+<div id="scr-form" class="screen">
+  <div class="screen-inner">
+    <div class="form-header" id="form-header">
+      <div class="slot-tabs" id="slot-tabs"></div>
+      <button class="btn-icon" onclick="doSave()" title="Lokal sichern (nur auf diesem Gerät – nicht dauerhaft; zum Sichern/Weitergeben exportieren)"><i class="fa-solid fa-floppy-disk"></i></button>
+      <button class="btn-icon" onclick="confirmGoHome()" title="Zurueck zum Menue"><i class="fa-solid fa-house"></i></button>
+    </div>
+    <div class="stepper-wrap">
+      <button class="stepper-nav" id="stepper-prev" onclick="prevTab()" title="Vorheriger" aria-label="Vorheriger">‹</button>
+      <div class="stepper-scroll">
+        <div class="stepper" id="stepper"></div>
+      </div>
+      <button class="stepper-nav" id="stepper-next" onclick="nextTab()" title="Nächster" aria-label="Nächster">›</button>
+    </div>
+    <div class="form-body">
+      <div class="form-content" id="form-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 8: FINISH
+     ============================================================ -->
+<div id="scr-finish" class="screen">
+  <div class="screen-inner">
+    <div class="app-header">
+      <button class="btn-icon" onclick="show('scr-form')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h1>Abschluss</h1>
+    </div>
+    <div style="padding:16px 0 8px;">
+      <div id="finish-list" class="finish-list"></div>
+    </div>
+    <div class="finish-actions">
+      <button class="btn btn-primary btn-block" id="btn-mail-send" onclick="openMailDialog()">
+        <i class="fa-solid fa-paper-plane"></i> Protokoll per Mail senden
+      </button>
+      <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="downloadAnlPDF('protokoll', this)">
+        <i class="fa-solid fa-file-pdf"></i> Protokoll als PDF
+      </button>
+      <div class="finish-actions-row">
+        <button class="fa-action" onclick="downloadAnlPDF('noten', this)" title="Notenliste als PDF herunterladen">
+          <i class="fa-solid fa-table-list"></i><span>Noten-PDF</span>
+        </button>
+        <button class="fa-action" onclick="doPrint('protokoll')" title="Direkt über Browser drucken (mit Browser-Footer)">
+          <i class="fa-solid fa-print"></i><span>Drucken</span>
+        </button>
+        <button class="fa-action" onclick="exportJSON()" title="Als JSON-Datei sichern (Sicherung/Weitergabe)">
+          <i class="fa-solid fa-floppy-disk"></i><span>Sichern</span>
+        </button>
+        <button class="fa-action fa-action-disabled" disabled title="Upload wird eingerichtet – bitte PDF herunterladen">
+          <i class="fa-solid fa-cloud-arrow-up"></i><span>Cloud</span>
+        </button>
+      </div>
+      <button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="finishAndClose()">
+        <i class="fa-solid fa-check-double"></i> Protokoll abschließen &amp; schließen
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+<!-- Settings -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-gear"></i> Einstellungen</h3>
+      <button class="btn-icon" style="color:var(--text)" onclick="closeModal('modal-settings')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <label>Mein Name (Protokollfuehrer)</label>
+        <input type="text" id="settings-name" placeholder="Name eingeben">
+      </div>
+      <div class="field-row mt12" style="padding:12px;background:var(--light-blue);border-radius:8px;">
+        <label style="font-size:0.78rem;color:var(--text-light);">App-PIN (unveraenderlich)</label>
+        <span style="font-size:1.1rem;font-weight:700;letter-spacing:4px;color:var(--primary);">2602</span>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button class="btn btn-red" style="font-size:0.85rem;" onclick="confirmDeleteAll()"><i class="fa-solid fa-trash"></i> Alle Daten loeschen</button>
+      <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-check"></i> Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="confirm-title">Bestaetigen</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message" style="line-height:1.5;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')" id="confirm-cancel">Abbrechen</button>
+      <button class="btn btn-red" id="confirm-ok" onclick="">Bestaetigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print area (hidden in UI, shown for print) -->
+<!-- ============================================================
+     FULLSCREEN SIGNATURE MODAL
+     ============================================================ -->
+<div id="sig-fullscreen-modal" style="display:none;position:fixed;inset:0;z-index:99997;background:#1a2535;flex-direction:column;user-select:none;-webkit-user-select:none;">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#111e2e;flex-shrink:0;">
+    <button onclick="closeSigModal(false)" style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:15px;cursor:pointer;">Abbrechen</button>
+    <span style="color:#fff;font-size:15px;font-weight:600;" id="sig-modal-label">Unterschreiben</span>
+    <div style="display:flex;gap:8px;">
+      <button onclick="undoCanvas('sig-modal-canvas')" title="Letzten Strich zurück" style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 14px;border-radius:8px;font-size:15px;cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>
+      <button onclick="clearSigModal()" title="Alles löschen" style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 14px;border-radius:8px;font-size:15px;cursor:pointer;"><i class="fa-solid fa-eraser"></i></button>
+      <button onclick="closeSigModal(true)" style="background:#2e7d32;border:none;color:#fff;padding:8px 20px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;">Fertig</button>
+    </div>
+  </div>
+  <!-- Stift-Einstellungen für Modal -->
+  <div id="sig-modal-toolbar" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:#0d1822;flex-shrink:0;">
+    <span style="color:rgba(255,255,255,.55);font-size:13px;">Strichst&#228;rke:</span>
+    <button type="button" class="penw-btn" onclick="modalSetWidth(4,this)">D&#252;nn</button>
+    <button type="button" class="penw-btn penw-active" onclick="modalSetWidth(7,this)">Mittel</button>
+    <button type="button" class="penw-btn" onclick="modalSetWidth(11,this)">Dick</button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <canvas id="sig-modal-canvas" style="background:#fff;border-radius:10px;touch-action:none;width:100%;max-width:560px;height:200px;cursor:crosshair;display:block;box-shadow:0 6px 30px rgba(0,0,0,.45);"></canvas>
+  </div>
+  <div style="text-align:center;padding:8px;color:rgba(255,255,255,.4);font-size:12px;flex-shrink:0;">Mit Finger oder Stift unterschreiben (blaue Tinte)</div>
+</div>
+
+<!-- SVG-Filter für Unterschriften-Verdickung im PDF-Druck -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <filter id="sig-thicken" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <!-- 1. Alpha-Verstärkung (LINEAR, KEIN Threshold!):
+           slope=4 → alle Pixel mit alpha≥0.25 werden voll deckend.
+           Anti-Alias-Kanten bleiben in der Form erhalten → Handschrift-Look bleibt natürlich,
+           wird aber kräftig schwarz statt grau. -->
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="4" intercept="0"/>
+      </feComponentTransfer>
+      <!-- 2. Leichte Verdickung für Sichtbarkeit (~4pt im Druck) -->
+      <feMorphology operator="dilate" radius="0.3"/>
+      <!-- 3. RGB auf reines Schwarz, Alpha bleibt erhalten -->
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
+<div id="print-area"></div>
+
+<!-- Weiteres Protokoll anlegen -->
+<div class="modal-overlay" id="modal-addproto">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-layer-group"></i> Weiteres Protokoll</h3>
+      <button class="btn-icon" style="color:var(--text)" onclick="closeAddSheet()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;color:var(--text-light);font-size:0.9rem;">Wie moechtest du das naechste Protokoll anlegen?</p>
+      <button class="btn btn-primary btn-block" onclick="addVia('scan')"><i class="fa-solid fa-qrcode"></i> QR-Code scannen</button>
+      <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="addVia('manual')"><i class="fa-solid fa-keyboard"></i> Manuell starten</button>
+      <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="addVia('json')"><i class="fa-solid fa-folder-open"></i> Aus Datei (.json)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Slot-Aktionen (Long-Press auf Tab) -->
+<div class="modal-overlay" id="modal-slotmenu">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-layer-group"></i> <span id="slotmenu-title">Protokoll</span></h3>
+      <button class="btn-icon" style="color:var(--text)" onclick="slotMenuClose()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <button class="btn btn-secondary btn-block" onclick="slotMenuAction('rename')"><i class="fa-solid fa-pen"></i> Register umbenennen</button>
+      <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="slotMenuAction('export')"><i class="fa-solid fa-floppy-disk"></i> Als JSON sichern</button>
+      <button class="btn btn-red btn-block" style="margin-top:8px;" onclick="slotMenuAction('close')"><i class="fa-solid fa-xmark"></i> Protokoll schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Protokoll per Mail senden -->
+<div class="modal-overlay" id="modal-mailproto">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-paper-plane"></i> Protokoll per Mail senden</h3>
+      <button class="btn-icon" style="color:var(--text)" onclick="closeModal('modal-mailproto')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:10px;color:var(--text);font-size:0.92rem;line-height:1.5;">
+        <span style="color:var(--text-light);font-size:0.8rem;">Empfänger</span><br><b id="mail-dlg-to"></b><br>
+        <span style="color:var(--text-light);font-size:0.8rem;">Betreff</span><br><b id="mail-dlg-subject"></b>
+      </p>
+      <div id="mail-dlg-hint" style="padding:10px 12px;background:var(--light-blue);border-radius:8px;line-height:1.5;font-size:0.88rem;color:var(--text-light);"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-mailproto')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="confirmMailSend()"><i class="fa-solid fa-paper-plane"></i> Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save indicator -->
+<div id="save-indicator"><i class="fa-solid fa-circle-check"></i><span class="si-txt"><b>Lokal gesichert</b><span class="si-sub">nur auf diesem Gerät &amp; Browser – nicht dauerhaft. Zum Sichern/Weitergeben bitte <b>exportieren</b>.</span></span></div>
+
+<script>
+/* ================================================================
+   CONSTANTS & GLOBALS
+   ================================================================ */
+const APP_PIN = '2602';
+const SCHOOL = 'Oberschule "Am Flughafen" Chemnitz';
+const SCHULJAHR_DEFAULT = '2025/26';
+/* Aufgabenstellung / Verlauf — Drucklayout hat 7 Linien mit je ~75 Zeichen Kapazität.
+   NOTIZEN_MAX = weiche Grenze (Warnung); NOTIZEN_HARDMAX = harte Grenze via maxlength */
+const NOTIZEN_MAX = 500;
+const NOTIZEN_HARDMAX = 700;
+const DRAFT_KEY = 'prot_v1_draft';
+const SLOTS_KEY = 'prot_v2_slots';
+const NAME_KEY = 'protokollant_name';
+const PIN_KEY = 'pin_ok';
+
+/* ===== Protokoll per Mail (Teilen-Sheet + Zieladresse in Zwischenablage) ===== */
+const MAIL_TO = 'os-fghn-sl@chemnitz.schule';     // Zieladresse – hier jederzeit aenderbar
+const MAIL_SUBJECT_PREFIX = 'Prüfungsprotokoll';  // Betreff beginnt damit (Postfach-Filter!)
+const MAIL_BODY = 'Anbei das Prüfungsprotokoll.\n\nViele Grüße';
+
+let S = {};
+let qrResult = null;
+
+/* ===== Multi-Protokoll: bis zu 3 parallele Slots ===== */
+let slots = [null, null, null];        // je ein kompletter Protokoll-State oder null
+let activeSlot = 0;                     // Invariante: S === slots[activeSlot]
+let _addingSlot = false;                // true => naechster Build legt neuen Slot an (sonst Reset)
+const SLOT_COLORS = ['#004080', '#0a6e84', '#2a3f93']; // Navy / Petrol / Indigo
+const SLOT_BODY_TINT = true;            // dezenter Body-Wash in Slot-Farbe (false = aus)
+let pinBuffer = '';
+let autoSaveTimer = null;
+
+// Signature modal state
+let _sigCallback = null;
+let _sigModalCtx = null;
+let _sigModalDrawing = false;
+let _sigLastX = 0, _sigLastY = 0;
+let _sigModalLastTime = 0;
+
+// ---- Globale Canvas-Einstellungen ----
+let canvasSettings = {
+  color:       '#1a2535',  // Stiftfarbe
+  width:       6,          // Basisstrichstärke (höher = im PDF sichtbarer)
+  lines:       true,       // Liniierungshilfe
+  lineSpacing: 28,         // Zeilenabstand px
+  lineColor:   '#b8d0ea',  // Linienfarbe
+  smooth:      false       // Schönschreibmodus (geschwindigkeitsabhängige Breite)
+};
+// aktive Notiz-Canvas-IDs für Neu-Zeichnen nach Einstellungsänderung
+const _activeCanvases = new Set();
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function show(id) {
+  if (id !== 'scr-scan') stopCamera();   // Kamera stoppen wenn Scan-Seite verlassen wird
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('active');
+    el.scrollTop = 0;
+    if (id === 'scr-form') { applySlotAccent(); } else { document.body.style.background = ''; }
+    if (id === 'scr-menu') { _addingSlot = false; refreshMenuDraft(); }
+    if (id === 'scr-finish') renderFinish();
+    if (id === 'scr-scan') {
+      document.getElementById('scan-result').innerHTML = '';
+      setTimeout(startCamera, 150);
+    }
+  }
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+window.addEventListener('DOMContentLoaded', init);
+function init() {
+  // Set today as default for manual date
+  const td = document.getElementById('man-datum');
+  if (td) td.value = todayISO();
+
+  // Auto-bypass PIN?
+  if (localStorage.getItem(PIN_KEY) === '1') {
+    const name = localStorage.getItem(NAME_KEY);
+    if (!name) { show('scr-setup'); }
+    else { show('scr-menu'); }
+  } else {
+    show('scr-lock');
+  }
+}
+
+/* ================================================================
+   PIN
+   ================================================================ */
+function pinPress(key) {
+  if (key === 'DEL') {
+    pinBuffer = pinBuffer.slice(0, -1);
+  } else if (key === 'OK') {
+    checkPin();
+    return;
+  } else {
+    if (pinBuffer.length >= 4) return;
+    pinBuffer += key;
+    if (pinBuffer.length === 4) {
+      // Auto-check after 4 digits
+      setTimeout(checkPin, 150);
+    }
+  }
+  updatePinDisplay();
+}
+
+function updatePinDisplay() {
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById('pd' + i);
+    if (dot) dot.classList.toggle('filled', i < pinBuffer.length);
+  }
+}
+
+function checkPin() {
+  if (pinBuffer === APP_PIN) {
+    localStorage.setItem(PIN_KEY, '1');
+    pinBuffer = '';
+    updatePinDisplay();
+    document.getElementById('pin-error').textContent = '';
+    const name = localStorage.getItem(NAME_KEY);
+    if (!name) { show('scr-setup'); }
+    else { show('scr-menu'); }
+  } else {
+    document.getElementById('pin-error').textContent = 'Falscher PIN';
+    pinBuffer = '';
+    updatePinDisplay();
+    setTimeout(() => { document.getElementById('pin-error').textContent = ''; }, 2000);
+  }
+}
+
+/* ================================================================
+   SETUP
+   ================================================================ */
+function setupDone() {
+  const val = document.getElementById('setup-name').value.trim();
+  if (!val) { alert('Bitte einen Namen eingeben.'); return; }
+  localStorage.setItem(NAME_KEY, val);
+  show('scr-menu');
+}
+
+/* ================================================================
+   MENU / DRAFT
+   ================================================================ */
+function refreshMenuDraft() {
+  const sess = _loadSession();
+  const banner = document.getElementById('draft-banner');
+  const info = document.getElementById('draft-info');
+  if (sess && sess.slots && sess.slots.some(Boolean)) {
+    const parts = sess.slots.filter(Boolean).map(function(d){
+      const fach = d.fach || '?';
+      const n = (d.schueler || []).length;
+      return fach + ' (' + n + ')';
+    });
+    const n = parts.length;
+    info.textContent = parts.join('  ·  ') + ' — ' + n + (n === 1 ? ' Protokoll' : ' Protokolle');
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+/* Warnt vor dem Start eines NEUEN Protokolls, wenn bereits Protokolle offen/gespeichert sind.
+   (Mit "+" im Protokoll kann parallel geladen werden, ohne zu verwerfen.) */
+function _confirmFreshStart(proceed) {
+  const sess = _loadSession();
+  const has = (sess && sess.slots && sess.slots.some(Boolean)) || countSlots() > 0;
+  if (has) {
+    showConfirm(
+      'Neues Protokoll starten?',
+      'Es sind bereits Protokolle vorhanden. „Neu starten" ersetzt sie (vorher als PDF/JSON sichern!).\n\nTipp: Mit dem „+" oben im Protokoll kannst du ein weiteres Protokoll PARALLEL laden, ohne die bestehenden zu verwerfen.',
+      proceed, 'Neu starten', true
+    );
+  } else {
+    proceed();
+  }
+}
+function startFreshScan()   { _confirmFreshStart(function(){ resetSlotsForNew(); show('scr-scan'); }); }
+function startFreshManual() { _confirmFreshStart(function(){ resetSlotsForNew(); show('scr-manual'); }); }
+function startFreshImport() { _confirmFreshStart(function(){ resetSlotsForNew(); document.getElementById('json-import-file').click(); }); }
+
+function loadDraftFromStorage() {
+  const sess = _loadSession();
+  if (!sess) return;
+  try {
+    restoreSession(sess);
+  } catch (e) {
+    alert('Entwurf konnte nicht geladen werden.');
+  }
+}
+
+function discardDraft() {
+  showConfirm('Entwurf verwerfen?', 'Der gespeicherte Entwurf wird geloescht. Fortfahren?', () => {
+    localStorage.removeItem(SLOTS_KEY);
+    localStorage.removeItem(DRAFT_KEY);
+    resetSlotsForNew();
+    refreshMenuDraft();
+  });
+}
+
+/* ================================================================
+   QR SCANNING – Live-Kamera-Scanner
+   ================================================================ */
+let _qrStream = null;
+let _qrAnimId = null;
+
+function startCamera() {
+  const hint = document.getElementById('scan-hint');
+  const videoWrap = document.getElementById('qr-video-wrap');
+  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    // Kein getUserMedia auf HTTP – Kamera-Datei-Input als Fallback
+    if (videoWrap) videoWrap.style.display = 'none';
+    if (hint) hint.textContent = 'QR-Code mit der Kamera fotografieren und importieren.';
+    const galleryInput = document.getElementById('qr-file-gallery');
+    if (galleryInput) galleryInput.setAttribute('capture', 'environment');
+    const galleryBtn = document.getElementById('qr-gallery-btn');
+    if (galleryBtn) {
+      galleryBtn.innerHTML = '<i class="fa-solid fa-camera"></i> Kamera öffnen';
+      galleryBtn.style.background = '#1a2535';
+      galleryBtn.style.color = '#fff';
+      galleryBtn.style.border = 'none';
+    }
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (hint) hint.textContent = 'Kamera nicht verfügbar – bitte Bild wählen.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+  }).then(stream => {
+    _qrStream = stream;
+    const video = document.getElementById('qr-video');
+    if (videoWrap) videoWrap.style.display = '';  // HTTPS: Video zeigen
+    if (video) { video.srcObject = stream; video.play().catch(function(){}); }
+    if (hint) hint.textContent = 'QR-Code in den Rahmen halten…';
+    _qrAnimId = requestAnimationFrame(_scanLiveFrame);
+  }).catch(() => {
+    if (hint) hint.textContent = 'Kamera nicht verfügbar – bitte Bild wählen.';
+  });
+}
+
+function stopCamera() {
+  if (_qrAnimId) { cancelAnimationFrame(_qrAnimId); _qrAnimId = null; }
+  if (_qrStream) { _qrStream.getTracks().forEach(t => t.stop()); _qrStream = null; }
+}
+
+function stopCameraAndShow(id) {
+  stopCamera();
+  const sr = document.getElementById('scan-result');
+  if (sr) sr.innerHTML = '';
+  show(id);
+}
+
+function _scanLiveFrame() {
+  const video = document.getElementById('qr-video');
+  if (!video || !_qrStream) return;
+  if (video.readyState < video.HAVE_ENOUGH_DATA) {
+    _qrAnimId = requestAnimationFrame(_scanLiveFrame); return;
+  }
+  // Auf max. 640px skalieren – jsQR arbeitet bei dieser Größe am zuverlässigsten
+  const MAX = 640;
+  let w = video.videoWidth, h = video.videoHeight;
+  if (w > MAX) { const r = MAX / w; w = MAX; h = Math.round(h * r); }
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(video, 0, 0, w, h);
+  const imageData = ctx.getImageData(0, 0, w, h);
+  let code = null;
+  try { code = jsQR(imageData.data, w, h, { inversionAttempts: 'dontInvert' }); } catch(_) {}
+  if (code && code.data) {
+    stopCamera();
+    try { qrResult = parseQRText(code.data); showQRResult(true); }
+    catch(ex) { showQRResult(false, ex.message); }
+    return;
+  }
+  _qrAnimId = requestAnimationFrame(_scanLiveFrame);
+}
+
+function handleQRFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Hilfsfunktion: Bild auf maxPx skalieren, optional S/W-Schwellwert (thresh=null: roh)
+      function tryDecode(maxPx, thresh) {
+        let w = img.width, h = img.height;
+        if (w > maxPx || h > maxPx) {
+          const r = Math.min(maxPx / w, maxPx / h);
+          w = Math.round(w * r); h = Math.round(h * r);
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx2 = cv.getContext('2d');
+        ctx2.drawImage(img, 0, 0, w, h);
+        const id = ctx2.getImageData(0, 0, w, h);
+        if (thresh !== null) {
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = (d[i] * 299 + d[i+1] * 587 + d[i+2] * 114) / 1000;
+            const v = lum < thresh ? 0 : 255;
+            d[i] = d[i+1] = d[i+2] = v;
+          }
+        }
+        try {
+          const c = jsQR(id.data, w, h, { inversionAttempts: 'attemptBoth' });
+          return (c && c.data) ? c.data : null;
+        } catch(_) { return null; }
+      }
+
+      // Mehrfach-Versuch: erst roh (jsQR eigene Erkennung), dann mit Schwellwert, dann größer
+      const data =
+        tryDecode(1600, null)  ||   // roh, 1600px
+        tryDecode(1600, 128)   ||   // S/W thr=128, 1600px
+        tryDecode(2400, null)  ||   // roh, 2400px
+        tryDecode(2400, 160)   ||   // S/W thr=160, 2400px (helle Bilder)
+        tryDecode(2400, 110);       // S/W thr=110, 2400px (dunkle Bilder)
+
+      if (data) {
+        try { qrResult = parseQRText(data); showQRResult(true); }
+        catch(ex) { showQRResult(false, ex.message); }
+      } else {
+        showQRResult(false);
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  ['qr-file-cam', 'qr-file-gallery'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+}
+
+function parseQRText(text) {
+  text = (text || '').trim();
+
+  // ── Kompaktes Pipe-Format (pruefungsplaner v1.1+, QR1-Header) ───────────
+  if (text.startsWith('QR1\n')) {
+    const lines = text.split('\n');
+    const m = (lines[1] || '').split('|');
+    const expandTime = s => s.length === 4 ? s.slice(0,2) + ':' + s.slice(2) : (s || '');
+    const expandDate = s => s.length === 6 ? '20'+s.slice(0,2)+'-'+s.slice(2,4)+'-'+s.slice(4,6) : (s || '');
+    const fach = {
+      kuerzel:      m[2] || '',
+      bezeichnung:  m[2] || '',
+      raum:         m[3] || '',
+      vorbRaum:     m[4] || '',
+      vorbAufsicht: m[5] || '',
+      vorsitz:      m[6] || '',
+      pruefer:      m[7] || '',
+      beisitzer:    m[8] || '',
+      typ:          m[0] === 'e' ? 'en_praktisch' : 'muendlich',
+      schueler: lines.slice(2).filter(l => l.includes('|')).map(l => {
+        const p = l.split('|');
+        return {
+          name:        p[0] || '',
+          vorname:     p[1] || '',
+          klasse:      p[2] || '',
+          bg:          p[3] || 'RS',
+          pruefBeginn: expandTime(p[4] || ''),
+          pruefEnde:   expandTime(p[5] || ''),
+          ntz:         parseInt(p[6]) || 0,
+          vorbBeginn:  expandTime(p[7] || '')
+        };
+      })
+    };
+    return { datum: expandDate(m[1] || ''), vorsitz: m[6] || '', faecher: [fach] };
+  }
+
+  // ── Neues JSON-Format (pruefungsplaner v1.1+) ────────────────────────────
+  if (text.startsWith('{')) {
+    let obj;
+    try { obj = JSON.parse(text); } catch(e) { throw new Error('JSON-Parsefehler: ' + e.message); }
+    if (!obj.d || !obj.f) throw new Error('Ungültiges QR-Format');
+    const fach = {
+      kuerzel:      obj.f  || '',
+      bezeichnung:  obj.fn || obj.f || '',
+      pruefer:      obj.pr || '',
+      beisitzer:    obj.be || '',
+      raum:         obj.r  || '',
+      vorbRaum:     obj.rv || '',
+      vorbAufsicht: obj.ra || '',
+      typ:          obj.t === 'e' ? 'en_praktisch' : 'muendlich',
+      schueler: (obj.s || []).map(s => ({
+        name:       s[0] || '',
+        klasse:     s[1] || '',
+        bg:         s[2] || 'RS',
+        pruefBeginn: s[3] || '',
+        pruefEnde:  s[4] || '',
+        ntz:        s[5] || 0,
+        vorbBeginn: s[6] || ''
+      }))
+    };
+    return { datum: obj.d, vorsitz: obj.vs || '', faecher: [fach] };
+  }
+
+  // ── Altes Zeilenformat (Rückwärtskompatibilität) ────────────────────────
+  const lines = text.split('\n').map(l => l.trim());
+  if (lines.length < 2) throw new Error('Zu wenige Zeilen');
+  const datum = lines[0];
+  const vorsitz = lines[1];
+  const faecher = [];
+  let i = 2;
+  while (i < lines.length) {
+    if (!lines[i]) { i++; continue; }
+    const kuerzel = lines[i] || '';
+    const bezeichnung = lines[i+1] || '';
+    const pruefer = lines[i+2] || '';
+    const beisitzer = lines[i+3] || '';
+    const raum = lines[i+4] || '';
+    const vorbRaum = lines[i+5] || '';
+    const vorbAufsicht = lines[i+6] || '';
+    i += 7;
+    const schueler = [];
+    while (i < lines.length && lines[i] && lines[i].includes('|')) {
+      const parts = lines[i].split('|');
+      schueler.push({
+        name: parts[0] || '',
+        klasse: parts[1] || '',
+        bg: parts[2] || 'RS',
+        vorbBeginn: parts[3] || '',
+        pruefBeginn: parts[4] || '',
+        pruefEnde: parts[5] || ''
+      });
+      i++;
+    }
+    faecher.push({ kuerzel, bezeichnung, pruefer, beisitzer, raum, vorbRaum, vorbAufsicht, schueler });
+  }
+  return { datum, vorsitz, faecher };
+}
+
+function showQRResult(success, errMsg) {
+  const el = document.getElementById('scan-result');
+  if (!success) {
+    el.innerHTML = '<div class="result-box error"><h3><i class="fa-solid fa-circle-xmark"></i> Nicht erkannt</h3><p style="font-size:0.88rem;">' + (errMsg || 'Kein QR-Code gefunden. Bitte erneut versuchen.') + '</p></div>';
+    return;
+  }
+  const faecher = qrResult.faecher;
+  let html = '<div class="result-box success">';
+  html += '<h3><i class="fa-solid fa-circle-check"></i> Erkannt</h3>';
+  html += '<p style="font-size:0.88rem;margin-bottom:8px;">Datum: ' + datumDisplay(qrResult.datum) + ' | Vorsitz: ' + esc(qrResult.vorsitz) + '</p>';
+  if (faecher.length === 1) {
+    html += '<p style="font-size:0.92rem;font-weight:600;margin-bottom:10px;">' + esc(faecher[0].bezeichnung) + ' (' + esc(faecher[0].kuerzel) + ')</p>';
+    html += '<button class="btn btn-primary btn-block" onclick="selectQRFach(0)"><i class="fa-solid fa-arrow-right"></i> Weiter</button>';
+  } else {
+    html += '<p style="font-size:0.85rem;margin-bottom:10px;">Bitte Fach auswaehlen:</p>';
+    html += '<div class="fach-radio-list">';
+    faecher.forEach((f, idx) => {
+      html += '<div class="fach-radio" id="fach-radio-' + idx + '" onclick="selectFachRadio(' + idx + ')">';
+      html += '<input type="radio" name="fach-sel" id="fr' + idx + '" value="' + idx + '">';
+      html += '<label for="fr' + idx + '">' + esc(f.bezeichnung) + ' (' + esc(f.kuerzel) + ') — ' + f.schueler.length + ' Prüflinge</label>';
+      html += '</div>';
+    });
+    html += '</div>';
+    html += '<button class="btn btn-primary btn-block mt12" onclick="selectQRFachFromRadio()"><i class="fa-solid fa-arrow-right"></i> Weiter</button>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function selectFachRadio(idx) {
+  document.querySelectorAll('.fach-radio').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('fach-radio-' + idx);
+  if (el) el.classList.add('selected');
+  const radio = document.getElementById('fr' + idx);
+  if (radio) radio.checked = true;
+}
+
+function selectQRFach(idx) {
+  buildStateFromQR(qrResult.faecher[idx], qrResult.datum, qrResult.vorsitz);
+  show('scr-protokollant');
+  renderProtokollantOptions();
+}
+
+function selectQRFachFromRadio() {
+  const checked = document.querySelector('input[name="fach-sel"]:checked');
+  if (!checked) { alert('Bitte ein Fach auswaehlen.'); return; }
+  selectQRFach(parseInt(checked.value));
+}
+
+/* ================================================================
+   MULTI-PROTOKOLL: Slot-Verwaltung
+   ================================================================ */
+function countSlots() { return slots.filter(Boolean).length; }
+function firstFreeSlot() { return slots.findIndex(function(s){ return !s; }); }
+
+function resetSlotsForNew() {
+  slots = [null, null, null];
+  activeSlot = 0;
+  _addingSlot = false;
+}
+
+/* Vor jedem Build aufgerufen: legt fest, in welchen Slot geschrieben wird.
+   _addingSlot=true  -> freien Slot benutzen, bestehende behalten
+   _addingSlot=false -> kompletter Neustart: alles zuruecksetzen, Slot 0 */
+function _prepareSlotForBuild() {
+  if (_addingSlot) {
+    if (!(activeSlot >= 0 && activeSlot <= 2 && !slots[activeSlot])) {
+      const ff = firstFreeSlot();
+      activeSlot = (ff >= 0 ? ff : 0);
+    }
+  } else {
+    slots = [null, null, null];
+    activeSlot = 0;
+  }
+  _addingSlot = false;   // einmalig verbraucht
+}
+
+function _ensureStateDefaults(st) {
+  if (!st) return;
+  if (!st.deckblatt) st.deckblatt = { schuljahr: SCHULJAHR_DEFAULT, hilfsmittel: '', bemerkungen: '', sigDatum: todayISO(), sigData: '' };
+  if (!st.schueler) st.schueler = [];
+  if (!st.completedTabs) st.completedTabs = [];
+  st.currentTab = st.currentTab || 'deckblatt';
+}
+
+/* Liest die gespeicherte Session (neu: SLOTS_KEY; alt: DRAFT_KEY -> Migration). */
+function _loadSession() {
+  let raw = localStorage.getItem(SLOTS_KEY);
+  if (raw) { try { const s = JSON.parse(raw); if (s && Array.isArray(s.slots)) return s; } catch (e) {} }
+  raw = localStorage.getItem(DRAFT_KEY);
+  if (raw) { try { const d = JSON.parse(raw); if (d && (d.fach || d.schueler)) return { v: 1, slots: [d, null, null], activeSlot: 0 }; } catch (e) {} }
+  return null;
+}
+
+/* Stellt eine komplette Session (alle Slots) wieder her. */
+function restoreSession(sess) {
+  if (sess && Array.isArray(sess.slots)) {
+    slots = [sess.slots[0] || null, sess.slots[1] || null, sess.slots[2] || null];
+    activeSlot = (typeof sess.activeSlot === 'number') ? sess.activeSlot : 0;
+  } else {
+    slots = [sess || null, null, null];
+    activeSlot = 0;
+  }
+  if (!slots[activeSlot]) { const ff = firstFreeSlot(); activeSlot = (ff >= 0 ? ff : 0); }
+  slots.forEach(function(st){ if (st) _ensureStateDefaults(st); });
+  S = slots[activeSlot] || {};
+  _addingSlot = false;
+  show('scr-form');
+  renderForm();
+}
+
+/* ================================================================
+   STATE BUILDING
+   ================================================================ */
+function buildStateFromQR(fach, datum, vorsitz) {
+  _prepareSlotForBuild();
+  S = slots[activeSlot] = {
+    typ: fach.typ || 'muendlich',
+    fach: fach.bezeichnung,
+    kuerzel: fach.kuerzel,
+    datum: datum,
+    vorsitz: vorsitz,
+    pruefer: fach.pruefer,
+    beisitzer: fach.beisitzer,
+    raum: fach.raum,
+    vorbRaum: fach.vorbRaum,
+    vorbAufsicht: fach.vorbAufsicht,
+    protokollant: '',
+    deckblatt: { schuljahr: SCHULJAHR_DEFAULT, beginn: '', ende: '', bestaetigt: todayISO(), hilfsmittel: '', bemerkungen: '', sigDatum: todayISO(), sigData: '', sigVorsitz: '', sigPruefer: '', sigBeisitzer: '', sigProtokollant: '' },
+    schueler: fach.schueler.map((sch, idx) => newStudent(idx, sch)),
+    currentTab: 'deckblatt',
+    completedTabs: []
+  };
+}
+
+function buildStateFromManual() {
+  const datum = document.getElementById('man-datum').value;
+  const datumQR = datum ? datum.replace(/-/g, '') : todayJJMMTT();
+  const anzahl = Math.max(1, Math.min(20, parseInt(document.getElementById('man-anzahl').value) || 1));
+  _prepareSlotForBuild();
+  S = slots[activeSlot] = {
+    typ: document.getElementById('man-typ').value,
+    fach: document.getElementById('man-fach').value.trim() || 'Pruefung',
+    kuerzel: document.getElementById('man-kuerzel').value.trim(),
+    datum: datumQR,
+    vorsitz: document.getElementById('man-vorsitz').value.trim(),
+    pruefer: document.getElementById('man-pruefer').value.trim(),
+    beisitzer: document.getElementById('man-beisitzer').value.trim(),
+    raum: document.getElementById('man-raum').value.trim(),
+    vorbRaum: document.getElementById('man-vorbraum').value.trim(),
+    vorbAufsicht: document.getElementById('man-vorbaufsicht').value.trim(),
+    protokollant: '',
+    deckblatt: { schuljahr: SCHULJAHR_DEFAULT, beginn: '', ende: '', bestaetigt: todayISO(), hilfsmittel: '', bemerkungen: '', sigDatum: todayISO(), sigData: '', sigVorsitz: '', sigPruefer: '', sigBeisitzer: '', sigProtokollant: '' },
+    schueler: Array.from({length: anzahl}, (_, i) => newStudent(i, null)),
+    currentTab: 'deckblatt',
+    completedTabs: []
+  };
+}
+
+function newStudent(idx, qrData) {
+  return {
+    idx: idx,
+    name: qrData ? qrData.name : '',
+    vorname: qrData ? (qrData.vorname || '') : '',
+    klasse: qrData ? qrData.klasse : '',
+    bg: qrData ? (qrData.bg || 'RS') : 'RS',
+    vorbBeginn: qrData ? (qrData.vorbBeginn || '') : '',
+    pruefBeginn: qrData ? (qrData.pruefBeginn || '') : '',
+    pruefEnde: qrData ? (qrData.pruefEnde || '') : '',
+    ntz: qrData ? (qrData.ntz || 0) : 0,
+    notizen: '',
+    notizenModus: 'text',
+    notizenCanvas: '',
+    jahresnote: '',
+    pruefungsnote: '',
+    stimmverhaeltnis: '3:0',
+    endnote: '',
+    sigDatum: todayISO(),
+    sigData: '',
+    pruefungsart: { hs: false, rs: false, zmp: false },
+    abgeschlossen: false
+  };
+}
+
+function startManual() {
+  buildStateFromManual();
+  show('scr-protokollant');
+  renderProtokollantOptions();
+}
+
+/* ================================================================
+   PROTOKOLLANT
+   ================================================================ */
+function renderProtokollantOptions() {
+  const saved = localStorage.getItem(NAME_KEY) || '';
+  const options = [];
+  if (S.vorsitz) options.push({ label: 'Vorsitz: ' + S.vorsitz, value: S.vorsitz });
+  if (S.pruefer) options.push({ label: 'Prüfender Lehrer: ' + S.pruefer, value: S.pruefer });
+  if (S.beisitzer) options.push({ label: 'Beisitzer: ' + S.beisitzer, value: S.beisitzer });
+
+  const container = document.getElementById('prot-list');
+  let html = '';
+  options.forEach((o, idx) => {
+    const isSelected = saved && saved === o.value;
+    html += '<div class="prot-option' + (isSelected ? ' selected' : '') + '" id="prot-opt-' + idx + '" onclick="selectProtOption(' + idx + ')">';
+    html += '<input type="radio" name="prot-radio" id="pr' + idx + '" value="' + esc(o.value) + '"' + (isSelected ? ' checked' : '') + '>';
+    html += '<label for="pr' + idx + '">' + esc(o.label) + '</label>';
+    html += '</div>';
+  });
+  container.innerHTML = html;
+
+  // If saved name is not in the list, put it in custom field
+  const inList = options.some(o => o.value === saved);
+  if (saved && !inList) {
+    document.getElementById('prot-custom-name').value = saved;
+  } else {
+    document.getElementById('prot-custom-name').value = '';
+  }
+}
+
+function selectProtOption(idx) {
+  document.querySelectorAll('.prot-option').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('prot-opt-' + idx);
+  if (el) el.classList.add('selected');
+  const radio = document.getElementById('pr' + idx);
+  if (radio) radio.checked = true;
+  document.getElementById('prot-custom-name').value = '';
+}
+
+function selectCustomProt() {
+  document.querySelectorAll('.prot-option').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('input[name="prot-radio"]').forEach(r => r.checked = false);
+}
+
+function confirmProtokollant() {
+  const customName = document.getElementById('prot-custom-name').value.trim();
+  let name = '';
+  if (customName) {
+    name = customName;
+  } else {
+    const checked = document.querySelector('input[name="prot-radio"]:checked');
+    if (checked) name = checked.value;
+  }
+  if (!name) name = localStorage.getItem(NAME_KEY) || 'Protokollfuehrer';
+  S.protokollant = name;
+  localStorage.setItem(NAME_KEY, name);
+  show('scr-form');
+  renderForm();
+}
+
+/* ================================================================
+   FORM - MAIN
+   ================================================================ */
+function renderForm() {
+  updateFormHeader();
+  updateStepper();
+  showTab(S.currentTab);
+}
+
+function updateFormHeader() {
+  renderSlotTabs();
+  applySlotAccent();
+}
+
+/* ================================================================
+   MULTI-PROTOKOLL: Tabs, Akzentfarbe, Wechsel, Hinzufuegen, Schliessen
+   ================================================================ */
+function renderSlotTabs() {
+  const wrap = document.getElementById('slot-tabs');
+  if (!wrap) return;
+  const n = countSlots();
+  let html = '';
+  if (n <= 1) {
+    const fachTxt = (S.fach || '') + (S.kuerzel ? ' (' + S.kuerzel + ')' : '');
+    const datumTxt = datumDisplay(S.datum) + (S.raum ? ' | Raum ' + S.raum : '');
+    html += '<div class="slot-single"><div class="fach-label">' + esc(fachTxt) + '</div><div class="datum-label">' + esc(datumTxt) + '</div></div>';
+    if (n < 3) html += _slotAddBtnHtml();
+  } else {
+    html += '<div class="slot-tabrow">';
+    slots.forEach(function(st, i){
+      if (!st) return;
+      const active = (i === activeSlot);
+      const label = st.tabLabel || st.kuerzel || st.fach || ('P' + (i + 1));
+      html += '<button class="slot-tab' + (active ? ' active' : '') + '" style="--tab-col:' + SLOT_COLORS[i] + '"'
+            + ' onclick="_slotTabClick(' + i + ')"'
+            + ' ontouchstart="_slotPressStart(event,' + i + ')" ontouchend="_slotPressEnd()" ontouchmove="_slotPressEnd()"'
+            + ' oncontextmenu="openSlotMenu(' + i + ');return false;">'
+            + '<span class="slot-tab-dot"></span><span class="slot-tab-lbl">' + esc(label) + '</span></button>';
+    });
+    html += '</div>';
+    if (n < 3) html += _slotAddBtnHtml();
+  }
+  wrap.innerHTML = html;
+}
+function _slotAddBtnHtml() {
+  return '<button class="slot-add" onclick="addProtocol()" title="Weiteres Protokoll" aria-label="Weiteres Protokoll"><i class="fa-solid fa-plus"></i></button>';
+}
+
+function applySlotAccent() {
+  const c = SLOT_COLORS[activeSlot] || SLOT_COLORS[0];
+  document.documentElement.style.setProperty('--slot-accent', c);
+  if (SLOT_BODY_TINT) document.body.style.background = _mixHex(c, '#f4f6fa', 0.06);
+  else document.body.style.background = '';
+}
+function _mixHex(a, b, t) {
+  function hx(s, i) { return parseInt(s.slice(i, i + 2), 16); }
+  const r = Math.round(hx(a,1)*t + hx(b,1)*(1-t));
+  const g = Math.round(hx(a,3)*t + hx(b,3)*(1-t));
+  const bl = Math.round(hx(a,5)*t + hx(b,5)*(1-t));
+  return 'rgb(' + r + ',' + g + ',' + bl + ')';
+}
+
+/* Long-Press auf Tabs: Tippen = wechseln, Halten = Aktionen */
+let _lpTimer = null, _lpFired = false;
+function _slotPressStart(ev, idx) {
+  _lpFired = false;
+  clearTimeout(_lpTimer);
+  _lpTimer = setTimeout(function(){ _lpFired = true; openSlotMenu(idx); }, 550);
+}
+function _slotPressEnd() { clearTimeout(_lpTimer); }
+function _slotTabClick(idx) {
+  if (_lpFired) { _lpFired = false; return; }
+  switchToSlot(idx);
+}
+
+function switchToSlot(i) {
+  if (i === activeSlot || !slots[i]) return;
+  collectFormData();              // aktuellen (alten) Slot sichern
+  activeSlot = i;
+  S = slots[i];
+  _ensureStateDefaults(S);
+  updateFormHeader();             // Tabs + Akzentfarbe
+  updateStepper();
+  showTab(S.currentTab, true);    // KEIN re-collect (DOM zeigt noch alten Slot)
+}
+
+function addProtocol() {
+  if (countSlots() >= 3) return;
+  collectFormData();              // aktuellen Slot sichern
+  _addingSlot = true;             // Build-Zeit waehlt freien Slot
+  openModal('modal-addproto');
+}
+function closeAddSheet() { _addingSlot = false; closeModal('modal-addproto'); }
+function addVia(how) {
+  closeModal('modal-addproto');   // _addingSlot NICHT zuruecksetzen
+  if (how === 'scan') show('scr-scan');
+  else if (how === 'manual') show('scr-manual');
+  else if (how === 'json') document.getElementById('json-import-file').click();
+}
+
+let _slotMenuIdx = -1;
+function openSlotMenu(idx) {
+  if (!slots[idx]) return;
+  _slotMenuIdx = idx;
+  const st = slots[idx];
+  const t = st.tabLabel || ((st.fach || 'Protokoll') + (st.kuerzel ? ' (' + st.kuerzel + ')' : ''));
+  document.getElementById('slotmenu-title').textContent = t;
+  openModal('modal-slotmenu');
+}
+function slotMenuClose() { closeModal('modal-slotmenu'); }
+function slotMenuAction(act) {
+  const idx = _slotMenuIdx;
+  closeModal('modal-slotmenu');
+  if (idx < 0 || !slots[idx]) return;
+  if (act === 'close') {
+    showConfirm('Protokoll schließen?', 'Dieses Protokoll wird aus der App entfernt. Vorher als PDF/JSON gesichert?', function(){ closeSlot(idx); }, 'Schließen', true);
+  } else if (act === 'export') {
+    exportSlot(idx);
+  } else if (act === 'rename') {
+    const cur = slots[idx].tabLabel || slots[idx].kuerzel || slots[idx].fach || '';
+    const nn = prompt('Kurzname fuer das Register:', cur);
+    if (nn != null) {
+      slots[idx].tabLabel = nn.trim();
+      autoSave();
+      if (document.getElementById('scr-form').classList.contains('active')) renderSlotTabs();
+    }
+  }
+}
+
+function exportSlot(idx) {
+  const st = slots[idx];
+  if (!st) return;
+  if (idx === activeSlot) collectFormData();
+  const data = JSON.stringify(st, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'protokoll_' + (st.kuerzel || 'export') + '_' + (st.datum || todayJJMMTT()) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function closeSlot(idx) {
+  if (!slots[idx]) return;
+  slots[idx] = null;
+  const rem = slots.findIndex(Boolean);
+  if (rem < 0) {
+    resetSlotsForNew();
+    localStorage.removeItem(SLOTS_KEY);
+    show('scr-menu');
+    return;
+  }
+  if (activeSlot === idx || !slots[activeSlot]) {
+    activeSlot = rem;
+    S = slots[activeSlot];
+    _ensureStateDefaults(S);
+  }
+  autoSave();
+  show('scr-form');
+  renderForm();
+}
+
+function finishAndClose() {
+  showConfirm('Protokoll schließen?', 'Dieses Protokoll wird aus der App entfernt. Hast du es als PDF und/oder JSON gesichert?', function(){ closeSlot(activeSlot); }, 'Schließen', true);
+}
+
+function updateStepper() {
+  const stepper = document.getElementById('stepper');
+  let html = '';
+  // Deckblatt
+  const deckDone = S.completedTabs.includes('deckblatt');
+  const deckActive = S.currentTab === 'deckblatt';
+  html += '<button class="step-btn' + (deckActive ? ' active' : deckDone ? ' done' : ' todo') + '" onclick="showTab(\'deckblatt\')"><span class="step-name"><i class="fa-solid fa-file-lines" style="margin-right:4px;"></i>Deckblatt</span></button>';
+  // Students – Chips mit Nr. + Vorname + Klasse + Status-Punkt
+  S.schueler.forEach((sch, idx) => {
+    const done = S.completedTabs.includes(idx);
+    const active = S.currentTab === idx;
+    // Vorname (oder erstes Wort des Namens) + Klasse
+    let vn = (sch.vorname || '').trim();
+    if (!vn) { let nm = (sch.name || '').trim(); vn = nm ? nm.split(/\s+/)[0] : ''; }
+    if (!vn) vn = 'Prüfling';
+    if (vn.length > 12) vn = vn.slice(0, 11) + '…';
+    const kl = (sch.klasse || '').trim();
+    const dot = done ? '<span class="step-dot"></span>' : '';
+    html += '<button class="step-btn step-btn-sus' + (active ? ' active' : done ? ' done' : ' todo') + '" onclick="showTab(' + idx + ')">'
+          + '<span class="step-num">Nr. ' + (idx + 1) + dot + '</span>'
+          + '<span class="step-name">' + esc(vn) + (kl ? ' · ' + esc(kl) : '') + '</span>'
+          + '</button>';
+  });
+  // Add button
+  html += '<button class="step-btn step-btn-add" onclick="addStudent()" title="Prüflinge hinzufügen"><i class="fa-solid fa-plus"></i></button>';
+  // Fertig
+  const fertigActive = S.currentTab === 'fertig';
+  html += '<button class="step-btn step-btn-fertig' + (fertigActive ? ' active' : '') + '" onclick="goToFinish()"><span class="step-name"><i class="fa-solid fa-flag-checkered" style="margin-right:4px;"></i>Fertig</span></button>';
+  stepper.innerHTML = html;
+  // Pfeil-Buttons (de)aktivieren je nach Position
+  _updateStepperNav();
+  // Aktiven Chip mittig in den sichtbaren Bereich scrollen
+  setTimeout(() => {
+    const active = stepper.querySelector('.step-btn.active');
+    if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, 50);
+}
+
+// Tab-Reihenfolge für die Pfeil-Navigation: Deckblatt → Prüflinge → (Fertig)
+function _tabSequence() {
+  return ['deckblatt'].concat(S.schueler.map((_, i) => i));
+}
+function _updateStepperNav() {
+  const seq = _tabSequence();
+  let i = seq.indexOf(S.currentTab);
+  const prev = document.getElementById('stepper-prev');
+  const next = document.getElementById('stepper-next');
+  if (prev) prev.disabled = (i <= 0);
+  // "Nächster" ist nie deaktiviert: nach dem letzten Prüfling führt er zu "Fertig"
+  if (next) next.disabled = false;
+}
+function prevTab() {
+  const seq = _tabSequence();
+  let i = seq.indexOf(S.currentTab);
+  if (i > 0) showTab(seq[i - 1]);
+}
+function nextTab() {
+  const seq = _tabSequence();
+  let i = seq.indexOf(S.currentTab);
+  if (i === -1) { showTab('deckblatt'); return; }   // z.B. von 'fertig' zurück
+  if (i < seq.length - 1) showTab(seq[i + 1]);
+  else goToFinish();                                 // nach letztem Prüfling → Fertig
+}
+
+function showTab(tab, skipCollect) {
+  if (!skipCollect) collectFormData();
+  S.currentTab = tab;
+  if (!skipCollect) autoSave(true);   // Tab-/SuS-Wechsel sofort lokal sichern (still, ohne Toast)
+  updateStepper();
+  const content = document.getElementById('form-content');
+  if (tab === 'deckblatt') {
+    content.innerHTML = renderDeckblatt();
+    restoreDeckblatt();
+  } else if (typeof tab === 'number') {
+    content.innerHTML = renderStudent(tab);
+    restoreStudent(tab);
+  }
+  // Re-init canvases
+  content.querySelectorAll('canvas[data-sig]').forEach(c => initSigCanvas(c.id));
+  // Scroll to top of form body
+  document.querySelector('.form-body').scrollTop = 0;
+}
+
+function addStudent() {
+  collectFormData();
+  const idx = S.schueler.length;
+  S.schueler.push(newStudent(idx, null));
+  S.currentTab = idx;
+  updateStepper();
+  showTab(idx);
+}
+
+function goToFinish() {
+  collectFormData();
+  show('scr-finish');
+}
+
+/* ================================================================
+   FORM - DECKBLATT
+   ================================================================ */
+function renderDeckblatt() {
+  const d = S.deckblatt;
+  return `
+<div class="card">
+  <div class="card-section">
+    <div class="section-title">Schulinformationen</div>
+    <div class="field-row">
+      <label>Schuljahr</label>
+      <input type="text" id="dk-schuljahr" value="${esc(d.schuljahr || SCHULJAHR_DEFAULT)}">
+    </div>
+    <div class="field-row">
+      <label>Schule</label>
+      <input type="text" value="${esc(SCHOOL)}" readonly>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Prüfungszeiten</div>
+    <div class="field-row">
+      <label>Beginn der Prüfungen</label>
+      <input type="time" id="dk-beginn" value="${esc(d.beginn || '')}">
+    </div>
+    <div class="field-row">
+      <label>Ende der Prüfungen</label>
+      <input type="time" id="dk-ende" value="${esc(d.ende || '')}">
+    </div>
+    <div class="field-row">
+      <label>Themen bestätigt am (Pkt. 3)</label>
+      <input type="date" id="dk-bestaetigt" value="${esc(d.bestaetigt || todayISO())}">
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Mitglieder des Fachausschusses</div>
+    ${[['Vorsitz','dk-vorsitz',S.vorsitz,'sigVorsitz'],
+       ['Prüfender Lehrer','dk-pruefer',S.pruefer,'sigPruefer'],
+       ['Beisitzer','dk-beisitzer',S.beisitzer,'sigBeisitzer']].map(([lbl,id,v,sk]) => {
+      const sig = d[sk] || '';
+      const hasSig = sig && sig.length > 100;
+      return '<div style="margin-bottom:12px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">'
+        + '<div class="field-row" style="margin-bottom:6px;"><label>'+lbl+'</label>'
+        + '<input type="text" id="'+id+'" value="'+esc(v)+'"></div>'
+        + '<div onclick="openSigModal(\''+sk+'\',\''+lbl+'\')" style="min-height:52px;border:1.5px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;overflow:hidden;">'
+        + (hasSig ? '<img src="'+sig+'" style="max-height:48px;max-width:100%;object-fit:contain;">'
+                  : '<span style="color:var(--text-light);font-size:13px;"><i class=\'fa-regular fa-pen-to-square\'></i> Tippen zum Unterschreiben</span>')
+        + '</div>'
+        + (hasSig ? '<button class="btn-small" style="margin-top:4px;" onclick="event.stopPropagation();clearMitgliedSig(\''+sk+'\',this)"><i class="fa-solid fa-eraser"></i> Löschen</button>' : '')
+        + (sk === 'sigVorsitz' ? '<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 10px;background:var(--light-blue,#eef4fb);border-radius:8px;font-size:13px;cursor:pointer;" onclick="event.stopPropagation();"><input type="checkbox" style="margin-top:2px;flex-shrink:0;width:18px;height:18px;" id="dk-vorsitz-auf-allen" ' + (S.deckblatt.vorsitzAufAllen !== false ? 'checked' : '') + ' onchange="S.deckblatt.vorsitzAufAllen=this.checked"><span><b>Auf alle Prüfungsseiten übernehmen</b><br><span style="color:var(--text-muted);font-size:12px;">Diese Unterschrift erscheint dann unter jeder Prüfung im Feld „Datum, Unterschrift".</span></span></label>' : '')
+        + '</div>';
+    }).join('')}
+  </div>
+  <div class="card-section">
+    <div class="section-title">Protokollführung</div>
+    <div class="field-row">
+      <label>Protokoll führt</label>
+      <select id="dk-protokoll-rolle" onchange="S.deckblatt.protokollRolle=this.value">
+        <option value="vorsitz" ${(d.protokollRolle||'vorsitz')==='vorsitz'?'selected':''}>Vorsitz${S.vorsitz?' ('+esc(S.vorsitz)+')':''}</option>
+        <option value="pruefer" ${d.protokollRolle==='pruefer'?'selected':''}>Prüfender Lehrer${S.pruefer?' ('+esc(S.pruefer)+')':''}</option>
+        <option value="beisitzer" ${d.protokollRolle==='beisitzer'?'selected':''}>Beisitzer${S.beisitzer?' ('+esc(S.beisitzer)+')':''}</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;"><i class="fa-solid fa-circle-info"></i> Wird nur im Dateinamen der PDF vermerkt.</div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Weitere Angaben</div>
+    <div class="field-row">
+      <label>Raum</label>
+      <input type="text" id="dk-raum" value="${esc(S.raum)}">
+    </div>
+    <div class="field-row">
+      <label>Vorbereitungsraum</label>
+      <input type="text" id="dk-vorbraum" value="${esc(S.vorbRaum)}">
+    </div>
+    <div class="field-row">
+      <label>Vorbereitungsaufsicht</label>
+      <input type="text" id="dk-vorbaufsicht" value="${esc(S.vorbAufsicht)}">
+    </div>
+    <div class="field-row">
+      <label>Zugelassene Hilfsmittel</label>
+      <textarea id="dk-hilfsmittel" rows="2">${esc(d.hilfsmittel || '')}</textarea>
+    </div>
+    <div class="field-row">
+      <label>Bemerkungen</label>
+      <textarea id="dk-bemerkungen" rows="3">${esc(d.bemerkungen || '')}</textarea>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Unterschrift Vorsitz des Prüfungsausschusses (SL)</div>
+    <div class="field-row">
+      <label>Datum</label>
+      <input type="date" id="dk-sig-datum" value="${esc(d.sigDatum || todayISO())}">
+    </div>
+    <div onclick="openSigModal('sigData','Unterschrift Vorsitz Prüfungsausschuss (SL)')" style="min-height:60px;border:1.5px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;overflow:hidden;">
+      ${(d.sigData && d.sigData.length > 100) ? '<img src="'+d.sigData+'" style="max-height:56px;max-width:100%;object-fit:contain;">' : '<span style="color:var(--text-light);font-size:13px;"><i class=\'fa-regular fa-pen-to-square\'></i> Tippen zum Unterschreiben</span>'}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:6px;"><i class="fa-solid fa-circle-info"></i> Meist leer – die Schulleitung unterschreibt nach Druck und Siegel handschriftlich.</div>
+    ${(d.sigData && d.sigData.length > 100) ? '<button class="btn-small" style="margin-top:6px;" onclick="clearMitgliedSig(\'sigData\',this)"><i class="fa-solid fa-eraser"></i> Löschen</button>' : ''}
+  </div>
+</div>
+<div class="tab-done-btn">
+  <button class="btn btn-green btn-block" onclick="markTabDone('deckblatt')">
+    <i class="fa-solid fa-circle-check"></i> Deckblatt abschließen
+  </button>
+</div>`;
+}
+
+function restoreDeckblatt() {
+  // Unterschrift Vorsitzender jetzt per Modal (kein Inline-Canvas mehr)
+}
+
+/* ================================================================
+   FORM - STUDENT (Anlage 5)
+   ================================================================ */
+function renderStudent(idx) {
+  const sch = S.schueler[idx];
+  if (!sch) return '<p style="padding:16px;">Fehler: Prüfling nicht gefunden.</p>';
+  const i = idx;
+  const bgRS = sch.bg === 'RS';
+  const bgHS = sch.bg === 'HS';
+  return `
+<div class="card">
+  <div class="card-section">
+    <div class="section-title">Prüfling ${i+1}</div>
+    <div class="field-row">
+      <label>Lfd. Nr.</label>
+      <input type="text" value="${i+1}" readonly>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Name</label>
+        <input type="text" id="sch-${i}-name" value="${esc(sch.name)}">
+      </div>
+      <div class="field-row">
+        <label>Vorname</label>
+        <input type="text" id="sch-${i}-vorname" value="${esc(sch.vorname || '')}">
+      </div>
+    </div>
+    <div class="field-grid mt8">
+      <div class="field-row">
+        <label>Klasse</label>
+        <input type="text" id="sch-${i}-klasse" value="${esc(sch.klasse)}">
+      </div>
+      <div class="field-row">
+        <label>Bildungsgang</label>
+        <select id="sch-${i}-bg">
+          <option value="RS"${bgRS ? ' selected' : ''}>Realschulabschluss</option>
+          <option value="HS"${bgHS ? ' selected' : ''}>Hauptschulabschluss</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Zeiten</div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Vorbereitungsbeginn</label>
+        <input type="time" id="sch-${i}-vorbBeginn" value="${esc(sch.vorbBeginn)}">
+      </div>
+      <div class="field-row">
+        <label>Prüfungsbeginn</label>
+        <input type="time" id="sch-${i}-pruefBeginn" value="${esc(sch.pruefBeginn)}">
+      </div>
+    </div>
+    <div class="field-row mt8">
+      <label>Prüfungsende</label>
+      <input type="time" id="sch-${i}-pruefEnde" value="${esc(sch.pruefEnde)}">
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Prüfungsart</div>
+    <div class="checkbox-group">
+      <div class="checkbox-item">
+        <input type="radio" name="sch-${i}-bg-art" id="sch-${i}-pa-hs" ${(sch.pruefungsart ? sch.pruefungsart.bg === 'HS' : bgHS) ? 'checked' : ''}>
+        <label for="sch-${i}-pa-hs">Hauptschulabschluss (HS)</label>
+      </div>
+      <div class="checkbox-item">
+        <input type="radio" name="sch-${i}-bg-art" id="sch-${i}-pa-rs" ${(sch.pruefungsart ? sch.pruefungsart.bg === 'RS' : bgRS) ? 'checked' : ''}>
+        <label for="sch-${i}-pa-rs">Realschulabschluss (RS)</label>
+      </div>
+    </div>
+    <div class="checkbox-group" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
+      <div class="checkbox-item">
+        <input type="checkbox" id="sch-${i}-pa-zmp" ${sch.pruefungsart && sch.pruefungsart.zmp ? 'checked' : ''}>
+        <label for="sch-${i}-pa-zmp">Zusätzliche mündliche Prüfung</label>
+      </div>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Aufgabenstellung / Verlauf</div>
+    <div class="toggle-bar">
+      <button class="toggle-btn${sch.notizenModus !== 'draw' ? ' active' : ''}" onclick="toggleNotes(${i},'text')"><i class="fa-solid fa-font"></i> Text</button>
+      <button class="toggle-btn${sch.notizenModus === 'draw' ? ' active' : ''}" onclick="toggleNotes(${i},'draw')"><i class="fa-solid fa-pen-nib"></i> Zeichnen</button>
+    </div>
+    <div id="sch-${i}-notizen-text-wrap" style="display:${sch.notizenModus === 'draw' ? 'none' : 'block'};">
+      <textarea id="sch-${i}-notizen" maxlength="${NOTIZEN_HARDMAX}" oninput="updateNotizCounter(${i})" style="min-height:140px;">${esc(sch.notizen || '')}</textarea>
+      <div id="sch-${i}-notizen-counter" class="notiz-counter">
+        <span class="nc-count">0</span> / ${NOTIZEN_MAX} Zeichen
+        <span class="nc-warn"><i class="fa-solid fa-triangle-exclamation"></i> Text passt evtl. nicht aufs Protokoll!</span>
+      </div>
+    </div>
+    <div id="sch-${i}-notizen-draw-wrap" style="display:${sch.notizenModus === 'draw' ? 'block' : 'none'};">
+      <div class="sig-canvas-wrap">
+        <canvas id="canvas-notiz-${i}" width="800" height="250" data-sig="1" style="width:100%;height:200px;"></canvas>
+      </div>
+      <div class="canvas-toolbar">
+        <div class="cv-colors">
+          <button class="cv-col ${canvasSettings.color==='#1a2535'?'cv-col-active':''}" style="background:#1a2535" title="Dunkelblau" onclick="notizSetColor('canvas-notiz-${i}','#1a2535',this)"></button>
+          <button class="cv-col ${canvasSettings.color==='#111'?'cv-col-active':''}" style="background:#111" title="Schwarz" onclick="notizSetColor('canvas-notiz-${i}','#111',this)"></button>
+          <button class="cv-col ${canvasSettings.color==='#b71c1c'?'cv-col-active':''}" style="background:#b71c1c" title="Rot" onclick="notizSetColor('canvas-notiz-${i}','#b71c1c',this)"></button>
+          <button class="cv-col ${canvasSettings.color==='#1565c0'?'cv-col-active':''}" style="background:#1565c0" title="Blau" onclick="notizSetColor('canvas-notiz-${i}','#1565c0',this)"></button>
+          <button class="cv-col ${canvasSettings.color==='#2e7d32'?'cv-col-active':''}" style="background:#2e7d32" title="Grün" onclick="notizSetColor('canvas-notiz-${i}','#2e7d32',this)"></button>
+        </div>
+        <div class="cv-width">
+          <i class="fa-solid fa-pen" style="font-size:11px;color:var(--text-light);"></i>
+          <input type="range" min="1" max="20" step="0.5" value="${canvasSettings.width}"
+                 title="Strichstärke" oninput="canvasSettings.width=+this.value">
+        </div>
+        <label class="cv-toggle">
+          <input type="checkbox" ${canvasSettings.lines?'checked':''} onchange="notizSetLines('canvas-notiz-${i}',this.checked)"> Linien
+        </label>
+        <label class="cv-toggle">
+          <input type="checkbox" ${canvasSettings.smooth?'checked':''} onchange="canvasSettings.smooth=this.checked"> Schönschreib
+        </label>
+        <button class="btn-small" onclick="undoCanvas('canvas-notiz-${i}')" title="Letzten Strich zurück"><i class="fa-solid fa-rotate-left"></i></button>
+        <button class="btn-small" onclick="clearCanvas('canvas-notiz-${i}')" title="Alles löschen"><i class="fa-solid fa-eraser"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Noten</div>
+    <div class="grade-grid">
+      <div class="grade-box">
+        <label>Jahresnote</label>
+        <input type="number" id="sch-${i}-jahresnote" min="1" max="6" step="1" value="${esc(sch.jahresnote)}" oninput="computeEndnote(${i})">
+      </div>
+      <div class="grade-box">
+        <label>Prüfungsnote</label>
+        <input type="number" id="sch-${i}-pruefungsnote" min="1" max="6" step="1" value="${esc(sch.pruefungsnote)}" oninput="computeEndnote(${i})">
+      </div>
+      <div class="grade-box">
+        <label>Stimmverhältnis <span style="font-size:9px;font-weight:400;color:var(--text-muted)">(Summe = 3)</span></label>
+        <select id="sch-${i}-stimmverhaeltnis" style="font-size:1.05rem;font-weight:700;text-align:center;width:100%;padding:8px 4px;border:1.5px solid var(--border);border-radius:6px;background:#fff;">
+          <option value="3:0" ${(sch.stimmverhaeltnis||'3:0')==='3:0'?'selected':''}>3 : 0 &nbsp;(einstimmig)</option>
+          <option value="2:1" ${(sch.stimmverhaeltnis||'')==='2:1'?'selected':''}>2 : 1 &nbsp;(Mehrheit)</option>
+          <option value="1:2" ${(sch.stimmverhaeltnis||'')==='1:2'?'selected':''}>1 : 2 &nbsp;(Mehrheit)</option>
+          <option value="0:3" ${(sch.stimmverhaeltnis||'')==='0:3'?'selected':''}>0 : 3 &nbsp;(einstimmig)</option>
+        </select>
+      </div>
+      <div class="grade-box" style="grid-column:1/-1;">
+        <label>Endnote <span id="sch-${i}-endnote-hint" style="font-size:11px;font-weight:400;margin-left:6px;">${sch.jahresnote && sch.pruefungsnote ? endnoteHint(sch.jahresnote, sch.pruefungsnote) : ''}</span></label>
+        <input type="number" id="sch-${i}-endnote" min="1" max="6" step="1" value="${esc(sch.endnote)}" style="color:var(--green);font-size:2rem;" oninput="this.dataset.manualEdit='1'" data-manual-edit="${sch.endnote?'1':'0'}">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Vorschlag wird automatisch berechnet · kann manuell überschrieben werden</div>
+      </div>
+    </div>
+  </div>
+  <div class="card-section">
+    <div class="section-title">Unterschrift Vorsitz (Fachausschuss)</div>
+    <div style="min-height:70px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;padding:6px;">
+      ${(S.deckblatt && S.deckblatt.vorsitzAufAllen !== false && S.deckblatt.sigVorsitz && S.deckblatt.sigVorsitz.length > 100) ? '<img src="'+S.deckblatt.sigVorsitz+'" style="max-height:60px;max-width:100%;object-fit:contain;">' : '<span style="color:var(--text-light);font-size:13px;text-align:center;">Unterschrift „Vorsitz" vom Deckblatt<br>(Mitglieder-Tabelle)</span>'}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:6px;"><i class="fa-solid fa-circle-info"></i> Es wird die „Vorsitz"-Unterschrift vom Deckblatt verwendet (falls dort aktiviert).</div>
+  </div>
+</div>
+<div class="tab-done-btn">
+  <button class="btn btn-green btn-block" onclick="markTabDone(${i})">
+    <i class="fa-solid fa-circle-check"></i> Prüfling ${i+1} abschließen
+  </button>
+</div>`;
+}
+
+function restoreStudent(idx) {
+  const sch = S.schueler[idx];
+  if (!sch) return;
+  if (sch.notizenCanvas) restoreCanvas('canvas-notiz-' + idx, sch.notizenCanvas);
+  // Counter für Aufgabenstellung initial setzen (nur sinnvoll wenn Textmodus aktiv ist)
+  if (sch.notizenModus !== 'draw') updateNotizCounter(idx);
+}
+
+function toggleNotes(idx, mode) {
+  collectFormData();
+  const sch = S.schueler[idx];
+  if (!sch) return;
+  sch.notizenModus = mode;
+  const textWrap = document.getElementById('sch-' + idx + '-notizen-text-wrap');
+  const drawWrap = document.getElementById('sch-' + idx + '-notizen-draw-wrap');
+  if (textWrap) textWrap.style.display = mode === 'draw' ? 'none' : 'block';
+  if (drawWrap) drawWrap.style.display = mode === 'draw' ? 'block' : 'none';
+  // Update toggle buttons
+  document.querySelectorAll('.toggle-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (i % 2 === 0 && mode === 'text') || (i % 2 === 1 && mode === 'draw'));
+  });
+  // Re-init canvas if switching to draw
+  if (mode === 'draw') {
+    setTimeout(() => {
+      initSigCanvas('canvas-notiz-' + idx);
+      if (sch.notizenCanvas) restoreCanvas('canvas-notiz-' + idx, sch.notizenCanvas);
+    }, 50);
+  } else {
+    // Beim Wechsel in den Text-Modus den Counter initialisieren
+    setTimeout(() => updateNotizCounter(idx), 30);
+  }
+}
+
+/* Aufgabenstellung/Verlauf: aktuelle Zeichenanzahl anzeigen + Warnung,
+   wenn der Text zu lang für die 7 Linien im Druck-Layout wird. */
+function updateNotizCounter(idx) {
+  const ta  = document.getElementById('sch-' + idx + '-notizen');
+  const box = document.getElementById('sch-' + idx + '-notizen-counter');
+  if (!ta || !box) return;
+  const len  = ta.value.length;
+  const over = len > NOTIZEN_MAX;
+  const near = len > NOTIZEN_MAX * 0.85 && !over;
+  const cnt  = box.querySelector('.nc-count');
+  if (cnt) cnt.textContent = len;
+  box.classList.toggle('nc-over', over);
+  box.classList.toggle('nc-near', near);
+}
+
+function endnoteHint(j, p) {
+  const jn = parseFloat(j), pn = parseFloat(p);
+  if (isNaN(jn) || isNaN(pn)) return '';
+  const avg = (jn + pn) / 2;
+  if (avg === Math.round(avg)) {
+    return 'Durchschnitt: ' + avg.toFixed(1).replace('.', ',') + ' → Vorschlag: ' + avg;
+  } else {
+    const lo = Math.floor(avg), hi = Math.ceil(avg);
+    return 'Durchschnitt: ' + avg.toFixed(1).replace('.', ',') + ' → Kommission: ' + lo + ' oder ' + hi;
+  }
+}
+
+function computeEndnote(idx) {
+  const jEl  = document.getElementById('sch-' + idx + '-jahresnote');
+  const pEl  = document.getElementById('sch-' + idx + '-pruefungsnote');
+  const endEl = document.getElementById('sch-' + idx + '-endnote');
+  const hint  = document.getElementById('sch-' + idx + '-endnote-hint');
+  if (!jEl || !pEl || !endEl) return;
+  const j = parseFloat(jEl.value), p = parseFloat(pEl.value);
+  if (!isNaN(j) && !isNaN(p) && j >= 1 && j <= 6 && p >= 1 && p <= 6) {
+    const avg = (j + p) / 2;
+    const lo = Math.floor(avg), hi = Math.ceil(avg);
+    // Vorschlag nur setzen wenn noch kein manueller Wert eingetippt wurde
+    if (endEl.dataset.manualEdit !== '1') {
+      endEl.value = Math.round(avg);
+    }
+    if (hint) {
+      if (avg === Math.round(avg)) {
+        hint.textContent = 'Durchschnitt: ' + avg.toFixed(1).replace('.', ',') + ' → Vorschlag: ' + Math.round(avg);
+        hint.style.color = '#16a34a';
+      } else {
+        hint.textContent = 'Durchschnitt: ' + avg.toFixed(1).replace('.', ',') + ' → Kommission kann ' + lo + ' oder ' + hi + ' erteilen';
+        hint.style.color = '#d97706';
+      }
+    }
+  } else {
+    if (hint) { hint.textContent = ''; }
+  }
+}
+
+function markTabDone(tab) {
+  collectFormData();
+  if (!S.completedTabs.includes(tab)) S.completedTabs.push(tab);
+  // Move to next tab
+  if (tab === 'deckblatt') {
+    if (S.schueler.length > 0) showTab(0);
+  } else if (typeof tab === 'number') {
+    const next = tab + 1;
+    if (next < S.schueler.length) showTab(next);
+    else {
+      updateStepper();
+      // All done
+    }
+  }
+  doSave();
+}
+
+/* ================================================================
+   CANVAS FUNCTIONS
+   ================================================================ */
+function applyCanvasRuling(canvas) {
+  // CSS-Linierung: beeinflusst NICHT den Canvas-Pixelinhalt → kein Effekt auf PNG-Export
+  if (canvasSettings.lines) {
+    const sp = canvasSettings.lineSpacing;
+    const lc = canvasSettings.lineColor;
+    canvas.style.backgroundImage =
+      `repeating-linear-gradient(to bottom, transparent 0px, transparent ${sp-1}px, ${lc} ${sp-1}px, ${lc} ${sp}px)`;
+    canvas.style.backgroundSize = `100% ${sp}px`;
+  } else {
+    canvas.style.backgroundImage = 'none';
+  }
+}
+
+function notizSetColor(canvasId, color, btn) {
+  canvasSettings.color = color;
+  // aktive Farbe visuell markieren
+  const toolbar = btn.closest('.canvas-toolbar');
+  if (toolbar) toolbar.querySelectorAll('.cv-col').forEach(b => b.classList.remove('cv-col-active'));
+  btn.classList.add('cv-col-active');
+}
+
+function notizSetLines(canvasId, enabled) {
+  canvasSettings.lines = enabled;
+  const c = document.getElementById(canvasId);
+  if (c) applyCanvasRuling(c);
+  // alle anderen aktiven Notiz-Canvases ebenfalls aktualisieren
+  _activeCanvases.forEach(id => { const cc = document.getElementById(id); if(cc) applyCanvasRuling(cc); });
+}
+
+// ── Undo-Stacks für Canvas (Signatur-Modal + Notiz-Canvas) ──
+// Snapshot je Strich-Beginn; Stack begrenzt (Speicher auf iPad). putImageData stellt wieder her.
+let _canvasUndo = {};
+function _pushUndo(id, ctx, canvas) {
+  if (!ctx || !canvas) return;
+  if (!_canvasUndo[id]) _canvasUndo[id] = [];
+  try {
+    if (_canvasUndo[id].length >= 12) _canvasUndo[id].shift();
+    _canvasUndo[id].push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  } catch (e) {}
+}
+function undoCanvas(id) {
+  const c = document.getElementById(id);
+  if (!c || !_canvasUndo[id] || _canvasUndo[id].length === 0) return;
+  const ctx = c.getContext('2d');
+  try { ctx.putImageData(_canvasUndo[id].pop(), 0, 0); } catch (e) {}
+}
+function _clearUndo(id) { _canvasUndo[id] = []; }
+
+// Strichbreite aus Stift-Druck (Apple Pencil etc.). Maus/Finger → konstante Basisbreite (bleibt flüssig).
+// sqrt-Kennlinie: reagiert schon bei LEICHTEM Andruck deutlich (kein starkes Drücken nötig),
+// nach oben sanfte Spreizung. ~0.6×…1.5× der Basisbreite.
+function _penWidth(ev, base) {
+  if (ev.pointerType === 'pen' && ev.pressure != null && ev.pressure > 0) {
+    var p = Math.min(1, ev.pressure);
+    return base * (0.6 + Math.sqrt(p) * 0.9);
+  }
+  return base;
+}
+
+function initSigCanvas(id) {
+  const orig = document.getElementById(id);
+  if (!orig) return;
+  const canvas = orig.cloneNode(true);
+  orig.parentNode.replaceChild(canvas, orig);
+
+  canvas.style.touchAction = 'none';
+  canvas.style.userSelect = 'none';
+  canvas.style.webkitUserSelect = 'none';
+  _activeCanvases.add(id);
+
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let drawing = false;
+  let lastX = 0, lastY = 0, lastTime = 0, smX = null, smY = null;
+
+  function applyDPR() {
+    const w = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 600;
+    const h = canvas.clientHeight || parseInt(canvas.getAttribute('height') || '100');
+    if (w === 0) { requestAnimationFrame(applyDPR); return; }
+    // Super-Sampling: Unterschriften intern 3× höher rendern (scharfer PDF-Export),
+    // Notiz-Canvas normal lassen (große Fläche → Speicher/Performance).
+    const SS = (id.indexOf('sig') !== -1) ? 3 : 1;
+    canvas.width  = Math.round(w * dpr * SS);
+    canvas.height = Math.round(h * dpr * SS);
+    canvas.style.width  = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr * SS, 0, 0, dpr * SS, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    applyCanvasRuling(canvas);
+  }
+  requestAnimationFrame(applyDPR);
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !e.isPrimary) return;
+    drawing = true;
+    document.body.classList.add('drawing-lock');   // Text-Selektion/Scroll global aus
+    _pushUndo(id, ctx, canvas);   // Snapshot vor diesem Strich (für „Zurück")
+    canvas.setPointerCapture(e.pointerId);
+    const p = getPos(e);
+    lastX = p.x; lastY = p.y; lastTime = performance.now(); smX = p.x; smY = p.y;
+    ctx.strokeStyle = canvasSettings.color;
+    ctx.lineWidth   = _penWidth(e, canvasSettings.width);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing || (e.pointerType === 'touch' && !e.isPrimary)) return;
+    // Sub-Frame-Events für glattere Kurven (Apple Pencil liefert bis 240 Hz)
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events) {
+      let p = getPos(ev);
+      // Stylus: leichte Tiefpass-Glättung gegen Mikro-Zittern (Finger/Maus bleiben flüssig wie bisher)
+      if (ev.pointerType === 'pen') {
+        smX = (smX == null) ? p.x : smX * 0.4 + p.x * 0.6;
+        smY = (smY == null) ? p.y : smY * 0.4 + p.y * 0.6;
+        p = { x: smX, y: smY };
+      }
+      // Druck-abhängige Strichbreite (Stift), sonst konstant
+      ctx.lineWidth = _penWidth(ev, canvasSettings.width);
+      ctx.strokeStyle = canvasSettings.color;
+
+      const mx = (lastX + p.x) / 2, my = (lastY + p.y) / 2;
+      ctx.quadraticCurveTo(lastX, lastY, mx, my);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      lastX = p.x; lastY = p.y;
+    }
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointerup',     e => { drawing = false; document.body.classList.remove('drawing-lock'); ctx.beginPath(); e.preventDefault(); });
+  canvas.addEventListener('pointercancel', () => { drawing = false; document.body.classList.remove('drawing-lock'); ctx.beginPath(); });
+  // iPad: Touch/Scribble/Scroll/Selektion auf dem Canvas hart unterbinden (Pointer-Events feuern weiter)
+  canvas.addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });
+  canvas.addEventListener('touchmove',  ev => ev.preventDefault(), { passive: false });
+}
+
+function clearCanvas(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  _pushUndo(id, ctx, c);   // Löschen rückgängig machbar
+  ctx.clearRect(0, 0, c.width, c.height);
+  // CSS-Linierung bleibt erhalten (kein Redraw nötig, da CSS background)
+}
+
+function getCanvasBase64(id, transparent) {
+  const c = document.getElementById(id);
+  if (!c) return '';
+  if (!transparent) return c.toDataURL('image/png');
+  // Weißen Hintergrund transparent machen (Unterschriften)
+  const cv = document.createElement('canvas');
+  cv.width = c.width; cv.height = c.height;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(c, 0, 0);
+  const imgd = ctx.getImageData(0, 0, cv.width, cv.height);
+  const d = imgd.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i] > 210 && d[i+1] > 210 && d[i+2] > 210) d[i+3] = 0;
+  }
+  ctx.putImageData(imgd, 0, 0);
+  return cv.toDataURL('image/png');
+}
+
+function restoreCanvas(id, base64) {
+  const c = document.getElementById(id);
+  if (!c || !base64) return;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+  };
+  img.src = base64;
+}
+
+/* ================================================================
+   FULLSCREEN SIGNATURE MODAL
+   ================================================================ */
+/* Modal-Einstellungen Helper */
+function modalSetColor(color, btn) {
+  canvasSettings.color = color;
+  document.querySelectorAll('#modal-color-dots .cv-col').forEach(b => b.classList.remove('cv-col-active'));
+  btn.classList.add('cv-col-active');
+  if (_sigModalCtx) _sigModalCtx.strokeStyle = color;
+}
+function modalSetWidth(w, btn) {
+  canvasSettings.width = w;
+  if (_sigModalCtx) _sigModalCtx.lineWidth = w;
+  if (btn) {
+    document.querySelectorAll('#sig-modal-toolbar .penw-btn').forEach(function(b){ b.classList.remove('penw-active'); });
+    btn.classList.add('penw-active');
+  }
+}
+function modalSetSmooth(v) { canvasSettings.smooth = v; }
+
+function openSigModal(sigKey, label) {
+  collectFormData();
+  canvasSettings.color = '#1d4ed8';  // Unterschriften immer blau
+  if (!canvasSettings.width || canvasSettings.width < 2) canvasSettings.width = 7;
+  _sigCallback = function(dataUrl) {
+    S.deckblatt[sigKey] = dataUrl;
+    // Deckblatt neu rendern damit Unterschrift-Miniatur erscheint
+    if (S.currentTab === 'deckblatt') showTab('deckblatt');
+  };
+  const modal = document.getElementById('sig-fullscreen-modal');
+  modal.style.display = 'flex';
+  document.getElementById('sig-modal-label').textContent = label || 'Unterschreiben';
+
+  const canvas = document.getElementById('sig-modal-canvas');
+  const container = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+
+  setTimeout(() => {
+    // Anzeigegröße kommt jetzt aus CSS (max-width:560px, height:200px)
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    // Super-Sampling 3× wie beim Inline-Canvas → scharfe Mitglieder-Unterschriften
+    const SS = 3;
+    canvas.width  = Math.round(w * dpr * SS);
+    canvas.height = Math.round(h * dpr * SS);
+    _sigModalCtx = canvas.getContext('2d');
+    _sigModalCtx.setTransform(dpr * SS, 0, 0, dpr * SS, 0, 0);
+    _sigModalCtx.strokeStyle = canvasSettings.color;
+    _sigModalCtx.lineWidth   = canvasSettings.width;
+    _sigModalCtx.lineCap  = 'round';
+    _sigModalCtx.lineJoin = 'round';
+    _sigModalCtx.fillStyle = '#fff';
+    _sigModalCtx.fillRect(0, 0, w, h);
+    _sigModalDrawing = false;
+    _clearUndo('sig-modal-canvas');
+  }, 50);
+
+  let _smX = null, _smY = null;   // Glättungs-Zustand (nur Stylus)
+
+  canvas.onpointerdown = e => {
+    if (e.pointerType === 'touch' && !e.isPrimary) return;
+    _sigModalDrawing = true;
+    _pushUndo('sig-modal-canvas', _sigModalCtx, canvas);   // Snapshot vor diesem Strich
+    canvas.setPointerCapture(e.pointerId);
+    const r = canvas.getBoundingClientRect();
+    _sigLastX = e.clientX - r.left;
+    _sigLastY = e.clientY - r.top;
+    _smX = _sigLastX; _smY = _sigLastY;
+    _sigModalLastTime = performance.now();
+    _sigModalCtx.strokeStyle = canvasSettings.color;
+    _sigModalCtx.lineWidth   = _penWidth(e, canvasSettings.width);
+    _sigModalCtx.beginPath();
+    _sigModalCtx.moveTo(_sigLastX, _sigLastY);
+    e.preventDefault();
+  };
+
+  canvas.onpointermove = e => {
+    if (!_sigModalDrawing || (e.pointerType === 'touch' && !e.isPrimary)) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const r = canvas.getBoundingClientRect();
+    for (const ev of events) {
+      let x = ev.clientX - r.left, y = ev.clientY - r.top;
+      // Stylus: leichte Tiefpass-Glättung gegen Mikro-Zittern (Finger/Maus unverändert flüssig)
+      if (ev.pointerType === 'pen') {
+        _smX = (_smX == null) ? x : _smX * 0.4 + x * 0.6;
+        _smY = (_smY == null) ? y : _smY * 0.4 + y * 0.6;
+        x = _smX; y = _smY;
+      }
+      // Druck-abhängige Strichbreite (Stift), sonst konstant
+      _sigModalCtx.lineWidth = _penWidth(ev, canvasSettings.width);
+      _sigModalCtx.strokeStyle = canvasSettings.color;
+      const mx = (_sigLastX + x) / 2, my = (_sigLastY + y) / 2;
+      _sigModalCtx.quadraticCurveTo(_sigLastX, _sigLastY, mx, my);
+      _sigModalCtx.stroke();
+      _sigModalCtx.beginPath();
+      _sigModalCtx.moveTo(mx, my);
+      _sigLastX = x; _sigLastY = y;
+    }
+    e.preventDefault();
+  };
+
+  canvas.onpointerup = canvas.onpointercancel = e => {
+    _sigModalDrawing = false;
+    _sigModalCtx.beginPath();
+    e.preventDefault();
+  };
+  // Touch/Scribble hart unterbinden (Pointer-Events laufen weiter)
+  canvas.ontouchstart = canvas.ontouchmove = ev => ev.preventDefault();
+}
+
+function closeSigModal(save) {
+  document.getElementById('sig-fullscreen-modal').style.display = 'none';
+  if (save && _sigCallback) {
+    const canvas = document.getElementById('sig-modal-canvas');
+    // Weißen Hintergrund transparent machen
+    const _cv = document.createElement('canvas');
+    _cv.width = canvas.width; _cv.height = canvas.height;
+    const _cx = _cv.getContext('2d');
+    _cx.drawImage(canvas, 0, 0);
+    const _id = _cx.getImageData(0, 0, _cv.width, _cv.height);
+    const _d = _id.data;
+    for (let _i = 0; _i < _d.length; _i += 4) { if (_d[_i]>210&&_d[_i+1]>210&&_d[_i+2]>210) _d[_i+3]=0; }
+    _cx.putImageData(_id, 0, 0);
+    const dataUrl = _cv.toDataURL('image/png');
+    try { _sigCallback(dataUrl); } catch(e) { console.error('sigCallback:', e); }
+  }
+  _sigCallback = null;
+}
+
+function clearSigModal() {
+  const canvas = document.getElementById('sig-modal-canvas');
+  if (!canvas || !_sigModalCtx) return;
+  _pushUndo('sig-modal-canvas', _sigModalCtx, canvas);   // Löschen rückgängig machbar
+  const rect = canvas.getBoundingClientRect();
+  _sigModalCtx.fillStyle = '#fff';
+  _sigModalCtx.fillRect(0, 0, rect.width, rect.height);
+}
+
+function clearMitgliedSig(sigKey, btn) {
+  S.deckblatt[sigKey] = '';
+  // Re-render deckblatt section
+  renderForm();
+}
+
+function showSigPreview(elId, data) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = data && data.length > 100
+    ? '<img src="'+data+'" style="max-height:48px;max-width:100%;object-fit:contain;">'
+    : '<span style="color:var(--text-light);font-size:13px;"><i class="fa-regular fa-pen-to-square"></i> Tippen zum Unterschreiben</span>';
+}
+
+
+
+
+/* ================================================================
+   DATA COLLECTION & SAVE
+   ================================================================ */
+function collectFormData() {
+  const tab = S.currentTab;
+  if (tab === 'deckblatt') {
+    // SCHUTZ: Wenn das Deckblatt-Formular noch nicht im DOM gerendert ist,
+    // würden alle val()-Aufrufe '' liefern und die echten Daten in S überschreiben.
+    // (Tritt z.B. auf, wenn nach restoreDraft showTab() collectFormData() aufruft
+    // bevor das Formular gerendert wurde, oder wenn vom Abschluss-Screen gedruckt wird.)
+    if (!document.getElementById('dk-schuljahr')) return;
+    const d = S.deckblatt;
+    d.schuljahr = val('dk-schuljahr') || SCHULJAHR_DEFAULT;
+    d.beginn = val('dk-beginn');
+    d.ende = val('dk-ende');
+    d.bestaetigt = val('dk-bestaetigt');
+    d.hilfsmittel = val('dk-hilfsmittel');
+    d.bemerkungen = val('dk-bemerkungen');
+    d.sigDatum = val('dk-sig-datum') || todayISO();
+    // d.sigData wird per Unterschriften-Modal gesetzt (nicht aus Inline-Canvas)
+    S.vorsitz = val('dk-vorsitz') || S.vorsitz;
+    S.pruefer = val('dk-pruefer') || S.pruefer;
+    S.beisitzer = val('dk-beisitzer') || S.beisitzer;
+    const _pr = document.getElementById('dk-protokoll-rolle'); if (_pr) S.deckblatt.protokollRolle = _pr.value;
+    S.raum = val('dk-raum') || S.raum;
+    S.vorbRaum = val('dk-vorbraum') || S.vorbRaum;
+    S.vorbAufsicht = val('dk-vorbaufsicht') || S.vorbAufsicht;
+  } else if (typeof tab === 'number') {
+    const i = tab;
+    const sch = S.schueler[i];
+    if (!sch) return;
+    // SCHUTZ: Schüler-Formular noch nicht gerendert? Dann nichts überschreiben.
+    // Sonst würden val('sch-i-jahresnote') etc. '' liefern und sch.* in S leeren.
+    if (!document.getElementById('sch-' + i + '-name')) return;
+    sch.name = val('sch-' + i + '-name');
+    sch.vorname = val('sch-' + i + '-vorname');
+    sch.klasse = val('sch-' + i + '-klasse');
+    const bgEl = document.getElementById('sch-' + i + '-bg');
+    sch.bg = bgEl ? bgEl.value : sch.bg;
+    sch.vorbBeginn = val('sch-' + i + '-vorbBeginn');
+    sch.pruefBeginn = val('sch-' + i + '-pruefBeginn');
+    sch.pruefEnde = val('sch-' + i + '-pruefEnde');
+    sch.notizen = val('sch-' + i + '-notizen');
+    sch.jahresnote = val('sch-' + i + '-jahresnote');
+    sch.pruefungsnote = val('sch-' + i + '-pruefungsnote');
+    sch.stimmverhaeltnis = val('sch-' + i + '-stimmverhaeltnis') || '3:0';
+    sch.endnote = val('sch-' + i + '-endnote');
+    sch.sigDatum = val('sch-' + i + '-sig-datum') || todayISO();
+    // Schüler-Unterschrift entfällt – es wird die Deckblatt-Signatur verwendet
+    if (sch.notizenModus === 'draw') {
+      sch.notizenCanvas = getCanvasBase64('canvas-notiz-' + i);
+    }
+    const paHS  = document.getElementById('sch-' + i + '-pa-hs');
+    const paZMP = document.getElementById('sch-' + i + '-pa-zmp');
+    sch.pruefungsart = {
+      bg:  (paHS && paHS.checked) ? 'HS' : 'RS',
+      zmp: paZMP ? paZMP.checked : false
+    };
+  }
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+function doSave() {
+  collectFormData();
+  autoSave();
+}
+
+function autoSave(silent) {
+  try {
+    if (!slots.some(Boolean)) return;   // nichts zu speichern (z.B. auf dem Menue)
+    const sess = { v: 2, slots: slots, activeSlot: activeSlot };
+    localStorage.setItem(SLOTS_KEY, JSON.stringify(sess));
+    if (!silent) showSaveIndicator();
+  } catch (e) {
+    console.warn('AutoSave failed:', e);
+  }
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  el.classList.add('visible');
+  clearTimeout(el._hideT);
+  el._hideT = setTimeout(() => el.classList.remove('visible'), 3200);
+}
+
+setInterval(autoSave, 30000);
+
+/* iPad/Safari: sofort sichern, wenn die Seite in den Hintergrund geht oder geschlossen wird.
+   Safari verwirft inaktive Tabs ohne Vorwarnung – sonst gingen Eingaben seit dem letzten
+   30-Sekunden-Tick verloren. */
+function _persistNow() {
+  try {
+    var _fs = document.getElementById('scr-form');
+    if (_fs && _fs.classList.contains('active')) collectFormData();
+    autoSave(true);
+  } catch (e) { console.warn('persistNow failed:', e); }
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') _persistNow(); });
+window.addEventListener('pagehide', _persistNow);
+
+/* ================================================================
+   RESTORE DRAFT
+   ================================================================ */
+function restoreDraft(data) {
+  _prepareSlotForBuild();
+  S = slots[activeSlot] = data;
+  _ensureStateDefaults(S);
+  show('scr-form');
+  renderForm();
+}
+
+/* ================================================================
+   EXPORT / IMPORT JSON
+   ================================================================ */
+function exportJSON() {
+  exportSlot(activeSlot);
+}
+
+function importJSON(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      restoreDraft(data);
+    } catch (ex) {
+      alert('Datei konnte nicht geladen werden: ' + ex.message);
+    }
+  };
+  reader.readAsText(file);
+  document.getElementById('json-import-file').value = '';
+}
+
+/* ================================================================
+   FINISH & PRINT
+   ================================================================ */
+function renderFinish() {
+  collectFormData();
+  const list = document.getElementById('finish-list');
+  let html = '';
+
+  // --- Fortschritts-Anzeige ---
+  const totalTabs = 1 + S.schueler.length;  // Deckblatt + Prüflinge
+  const doneTabs = (S.completedTabs.includes('deckblatt') ? 1 : 0)
+                 + S.schueler.filter((_, i) => S.completedTabs.includes(i)).length;
+  const pct = totalTabs > 0 ? Math.round(doneTabs / totalTabs * 100) : 0;
+  html += '<div class="finish-progress">';
+  html += '<div class="fp-text"><b>' + doneTabs + '</b> von <b>' + totalTabs + '</b> abgeschlossen</div>';
+  html += '<div class="fp-bar"><div class="fp-fill" style="width:' + pct + '%;"></div></div>';
+  html += '</div>';
+
+  // --- Deckblatt (klickbar → springt ins Formular) ---
+  const deckDone = S.completedTabs.includes('deckblatt');
+  html += '<div class="finish-item" onclick="editTab(\'deckblatt\')">';
+  html += '<div class="fi-icon ' + (deckDone ? 'ok' : 'miss') + '"><i class="fa-solid ' + (deckDone ? 'fa-check' : 'fa-file-lines') + '"></i></div>';
+  html += '<div class="fi-main"><div class="fi-label">Deckblatt</div></div>';
+  html += '<div class="fi-status">' + (deckDone ? '<span class="badge-done">Fertig</span>' : 'offen') + '<i class="fa-solid fa-chevron-right fi-chevron"></i></div>';
+  html += '</div>';
+
+  // --- Prüflinge (klickbar) ---
+  S.schueler.forEach((sch, idx) => {
+    const done = S.completedTabs.includes(idx);
+    const hasNote = sch.endnote && sch.endnote !== '';
+    const hasSig = sch.sigData && sch.sigData.length > 100;
+    const nameDisplay = [sch.name, sch.vorname].filter(Boolean).join(', ') || ('Prüfling ' + (idx + 1));
+    let missing = [];
+    if (!hasNote) missing.push('Note');
+    if (!hasSig)  missing.push('Unterschrift');
+    html += '<div class="finish-item" onclick="editTab(' + idx + ')">';
+    html += '<div class="fi-icon ' + (done ? 'ok' : 'miss') + '"><i class="fa-solid ' + (done ? 'fa-check' : 'fa-minus') + '"></i></div>';
+    html += '<div class="fi-main">';
+    html += '<div class="fi-label">' + esc(nameDisplay) + (sch.klasse ? ' <span class="fi-kl">' + esc(sch.klasse) + '</span>' : '') + '</div>';
+    if (missing.length) html += '<div class="fi-missing"><i class="fa-solid fa-circle-exclamation"></i> fehlt: ' + missing.join(', ') + '</div>';
+    html += '</div>';
+    html += '<div class="fi-status">';
+    if (hasNote) html += '<span class="fi-note">' + esc(sch.endnote) + '</span>';
+    html += '<i class="fa-solid fa-chevron-right fi-chevron"></i></div>';
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+
+// Aus dem Abschluss-Screen zurück ins Formular zum gewählten Tab springen
+function editTab(tab) {
+  show('scr-form');
+  showTab(tab);
+}
+
+/* ── ANL4/ANL5 Formular-Print-Hilfsfunktionen ── */
+function anlSigImg(sigData, h, maxW) {
+  if (!sigData || sigData.length < 100) return '';
+  return '<img src="' + sigData + '" class="anl-sig-img" style="height:' + (h || 28) + 'px;' + (maxW ? 'max-width:' + maxW + 'px;' : '') + '">';
+}
+function anlCb(checked) {
+  var inner = checked
+    ? '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 9 9"><polyline points="1,5 3.5,7.5 8,1.5" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '';
+  return '<span class="anl-cb">' + inner + '</span>';
+}
+function anlUl(value, minPx) {
+  // minPx === 0 (oder null) → KEIN inline-style, damit CSS-Klassen-Regeln greifen
+  var style = (minPx === 0 || minPx === null) ? '' : ' style="min-width:' + (minPx || 80) + 'px;"';
+  return '<span class="anl-ul"' + style + '>' + esc(value || '') + '</span>';
+}
+
+/* ───── DECKBLATT (Cover-Page) ───── */
+function anlCoverPage(anlNr, d, schuljahr, isEN) {
+  var bgH = 0, bgR = 0;
+  (S.schueler || []).forEach(function(s) {
+    var b = (s.pruefungsart && s.pruefungsart.bg) || s.bg || 'RS';
+    if (b === 'HS') bgH++; else bgR++;
+  });
+
+  // Mitglieder: max. 3 Daten-Zeilen (Original-Formular hat genau 4 Zeilen inkl. Header).
+  // Prüfer & Beisitzer können je Prüfung wechselnde Rollen haben → mehrere Namen pro Feld,
+  // getrennt durch "/" oder ",". Beispiel: Prüfer "Müller/Findler", Beisitz "Findler/Müller".
+  var _p = (S.pruefer   || '').trim();
+  var _b = (S.beisitzer || '').trim();
+  function _splitNames(s) {
+    return s.split(/[\/,]/).map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+  function _nameSetKey(arr) {
+    return arr.map(function(x){ return x.toLowerCase(); }).sort().join('|');
+  }
+  var pNames = _splitNames(_p);
+  var bNames = _splitNames(_b);
+  // Gleiche Personenmenge in beiden Feldern (nur Reihenfolge/Rolle getauscht)?
+  var sameSet = pNames.length >= 1 && _nameSetKey(pNames) === _nameSetKey(bNames);
+
+  var members = [{ name: S.vorsitz, fun: 'Vorsitz', sig: d.sigVorsitz }];
+  if (sameSet) {
+    // Dieselben Personen teilen sich Prüfer-/Beisitzer-Rolle → JEDE Person bekommt
+    // die kombinierte Funktion "Prüfender Lehrer / Beisitz".
+    pNames.forEach(function(nm, i) {
+      members.push({
+        name: nm,
+        fun: 'Prüfender Lehrer / Beisitz',
+        sig: i === 0 ? (d.sigPruefer || d.sigBeisitzer) : (d.sigBeisitzer || d.sigPruefer)
+      });
+    });
+    // auf 3 Daten-Zeilen auffüllen (falls nur 1 Person → eine Leerzeile)
+    while (members.length < 3) members.push({ name: '', fun: '', sig: '' });
+  } else {
+    members.push({ name: pNames[0] || _p, fun: 'Prüfender Lehrer', sig: d.sigPruefer });
+    members.push({ name: bNames[0] || _b, fun: 'Beisitzer',        sig: d.sigBeisitzer });
+  }
+
+  var h = '<div class="anl-page">';
+  h += '<div class="anl-anlage-nr">Anlage ' + anlNr + '<br>(zu Ziffer II)</div>';
+
+  // Schul-Box
+  h += '<div class="anl-schule-box">';
+  h += '<div class="anl-schule-left"><div class="lbl">Name und Anschrift der Schule</div><div class="val">' + esc(SCHOOL) + '</div></div>';
+  h += '<div class="anl-schule-right"><div class="val">' + esc(schuljahr) + '</div><div class="lbl">Schuljahr</div></div>';
+  h += '</div>';
+
+  // Titel-Box
+  h += '<div class="anl-titel-box">';
+  h += '<div class="anl-titel">Protokoll</div>';
+  if (isEN) {
+    h += '<div class="anl-cb-row"><span class="anl-cb-prefix">über</span><span class="anl-cb-label">' + anlCb(true) + '<b>den praktischen Teil</b> der Abschlußprüfung im Fach Englisch</span></div>';
+  } else {
+    h += '<div class="anl-cb-row"><span class="anl-cb-prefix">über</span><span class="anl-cb-label">' + anlCb(bgH > 0) + 'die <b>mündlichen</b> Prüfungen zum Erwerb des Hauptschulabschlusses und qualifizierenden Hauptschulabschlusses</span></div>';
+    h += '<div class="anl-cb-row"><span class="anl-cb-prefix"></span><span class="anl-cb-label">' + anlCb(bgR > 0) + 'die <b>mündlichen</b> Prüfungen zum Erwerb des Realschulabschlusses</span></div>';
+  }
+  h += '<div class="anl-fach-zeile">';
+  if (!isEN) h += '<span class="lbl">im Fach</span>' + anlUl(fachAnzeige(), 200);
+  h += '<span class="lbl" style="margin-left:auto;">am</span>' + anlUl(datumDisplay(S.datum), 120);
+  h += '</div>';
+  h += '</div>';
+
+  // Punkte 1-4
+  h += '<div class="anl-num-box">';
+  h += '<div class="anl-num-item"><span class="anl-num">1.</span><span class="anl-num-text">Beginn der Prüfungen</span><span class="anl-num-uhr">' + anlUl(d.beginn, 100) + '<span class="lbl">&nbsp;Uhr</span></span></div>';
+  h += '<div class="anl-num-item"><span class="anl-num"></span><span class="anl-num-text">Ende der Prüfungen</span><span class="anl-num-uhr">' + anlUl(d.ende, 100) + '<span class="lbl">&nbsp;Uhr</span></span></div>';
+  h += '<div class="anl-num-item"><span class="anl-num">2.</span><span class="anl-num-text">Die Mitglieder des Prüfungsausschusses und des Fachausschusses wurden durch die Vorsitzende/den Vorsitzenden des Prüfungsausschusses zur Verschwiegenheit verpflichtet.</span></div>';
+  // Punkt 3: Datum als separate rechte Spalte mit align-self:flex-end → landet auf zweiter Textzeile,
+  // unsichtbares "Uhr" sorgt für Flucht mit Uhrzeiten oben
+  h += '<div class="anl-num-item"><span class="anl-num">3.</span><span class="anl-num-text">Die Prüfungsthemen und -aufgaben<sup>1)</sup> wurden durch die Vorsitzende/den Vorsitzenden des Prüfungsausschusses bestätigt am:</span><span class="anl-num-uhr" style="align-self:flex-end;">' + anlUl(formatDateISO(d.bestaetigt), 100) + '<span class="lbl" style="visibility:hidden;">&nbsp;Uhr</span></span></div>';
+  h += '<div class="anl-num-item"><span class="anl-num">4.</span><span class="anl-num-text">Folgende Hilfsmittel sind zugelassen:</span></div>';
+  h += '<div class="anl-hilfsmittel-box">' + esc(d.hilfsmittel || '') + '</div>';
+  h += '</div>';
+
+  // Mitglieder
+  h += '<div class="anl-mitg-box">';
+  h += '<div class="anl-mitg-label">Mitglieder des Fachausschusses:</div>';
+  h += '<table class="anl-mitg-tbl"><tr><th class="name-col">Name / Funktion</th><th class="sig-col">Unterschrift</th></tr>';
+  members.slice(0, 3).forEach(function(m) {
+    var line = m.name ? esc(m.name) + (m.fun ? ' (' + esc(m.fun) + ')' : '') : '';
+    h += '<tr><td class="name-col"><div class="mitg-cell">' + line + '</div></td><td class="sig-col"><div class="mitg-cell mitg-cell-sig">' + anlSigImg(m.sig, 20, 140) + '</div></td></tr>';
+  });
+  h += '</table></div>';
+
+  // Bemerkungen
+  h += '<div class="anl-bem-box">';
+  h += '<div class="anl-bem-label">Bemerkungen/besondere Vorkommnisse:</div>';
+  h += '<div class="anl-bem-area">' + esc(d.bemerkungen || '') + '</div>';
+  h += '</div>';
+
+  // Footer (Datum + Dienstsiegel-Platz + Unterschrift Vorsitzender)
+  h += '<div class="anl-footer-box">';
+  h += '<div class="anl-footer-datum"><span>Datum</span>' + anlUl(formatDateISO(d.sigDatum), 130) + '</div>';
+  h += '<div class="anl-footer-bottom">';
+  h += '<div class="anl-siegel-col"><div class="anl-siegel-spacer"></div><div class="anl-siegel-line">Dienstsiegel der Schule</div></div>';
+  h += '<div class="anl-untersch-col"><div class="anl-untersch-inner"><div class="anl-untersch-img-wrap">' + anlSigImg(d.sigData, 50, 200) + '</div><div class="anl-untersch-line">Unterschrift der/des Vorsitzenden des Prüfungsausschusses</div></div></div>';
+  h += '</div></div>';
+
+  h += '<div class="anl-fn-page1"><sup>1)</sup> sind als Anlage beigefügt</div>';
+  h += '</div>';
+  return h;
+}
+
+/* ───── SCHÜLER-SECTION (durchgehender Master-Block) ───── */
+function _anl5StudentSection(sch, idx, isEN) {
+  var bgVal = (sch.pruefungsart && sch.pruefungsart.bg) || sch.bg || 'RS';
+  var bgHS = bgVal === 'HS';
+  var zmp = !!(sch.pruefungsart && sch.pruefungsart.zmp);
+  var name = [sch.name, sch.vorname].filter(Boolean).join(', ') || '';
+
+  var h = '<div class="anl-student-block">';
+  // Header-Tabelle: Lfd.Nr | Name | Vorber/Beginn/Ende (vertikal ausgerichtet via Grid)
+  h += '<table class="anl-stud-tbl">';
+  h += '<tr class="anl-stud-tbl-hdr">';
+  // Lfd. Nr. + Nummer in EINER verbundenen Zelle (rowspan 2)
+  h += '<th class="lfd-col" rowspan="2"><div class="hdr-lbl">Lfd. Nr.</div><div class="lfd-val">' + (idx + 1) + '</div></th>';
+  h += '<th class="name-col"><div class="hdr-lbl">Name, Vorname des Prüflings</div></th>';
+  // Vorbereitungszeit + Beginn + Ende alle in EINER Zelle (rowspan 2) → garantiert bündig
+  h += '<td class="right-col" rowspan="2">';
+  h += '<div class="right-row"><span class="lbl">Vorbereitungszeit:</span><span class="val-unit">' + anlUl(sch.vorbBeginn || '', 0) + 'Minuten</span></div>';
+  h += '<div class="right-row"><span class="lbl">Beginn der Prüfung:</span><span class="val-unit">' + anlUl(sch.pruefBeginn || '', 0) + 'Uhr</span></div>';
+  h += '<div class="right-row"><span class="lbl">Ende der Prüfung:</span><span class="val-unit">' + anlUl(sch.pruefEnde || '', 0) + 'Uhr</span></div>';
+  h += '</td>';
+  h += '</tr>';
+  h += '<tr><td class="name-col"><div class="name-val">' + esc(name) + '</div></td></tr>';
+  h += '</table>';
+
+  // Erwerb (2 Zeilen)
+  h += '<div class="anl-erwerb-box">';
+  h += '<div class="anl-erwerb-row"><span class="anl-erwerb-lbl">Erwerb des:</span><span class="anl-erwerb-text">Hauptschulabschlusses und qualifizierenden Hauptschulabschlusses</span><span class="anl-erwerb-cb">' + anlCb(bgHS) + '</span></div>';
+  h += '<div class="anl-erwerb-row"><span class="anl-erwerb-lbl"></span><span class="anl-erwerb-text">Realschulabschlusses</span><span class="anl-erwerb-cb">' + anlCb(!bgHS) + '</span></div>';
+  h += '</div>';
+
+  // ZMP eigene Zelle
+  h += '<div class="anl-zmp-box">';
+  h += '<span class="anl-zmp-text">Es handelt sich um eine zusätzliche mündliche Prüfung<sup>1)</sup>.</span>';
+  h += '<span class="anl-zmp-cb">' + anlCb(zmp) + '</span>';
+  h += '</div>';
+
+  // Aufgabenstellung – kompakte Text-Box (kein 7-Linien-Raster mehr)
+  h += '<div class="anl-aufg-box">';
+  h += '<div class="anl-aufg-label">Aufgabenstellung / Angaben zum Verlauf:</div>';
+  if (sch.notizenModus === 'draw' && sch.notizenCanvas && sch.notizenCanvas.length > 100) {
+    h += '<img src="' + sch.notizenCanvas + '" style="width:100%;height:auto;max-height:30mm;display:block;">';
+  } else {
+    h += '<div class="anl-aufg-text">' + esc(sch.notizen || '') + '</div>';
+  }
+  h += '</div>';
+
+  // Noten-Tabelle
+  h += '<table class="anl-noten-tbl"><tr>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Jahresnote</div><div class="anl-noten-val">' + esc(sch.jahresnote || '') + '</div></td>';
+  h += '<td style="width:37mm;"><div class="anl-noten-lbl">Stimmenverhältnis<br>bei der Abstimmung</div><div class="anl-noten-val">' + esc(sch.stimmverhaeltnis || '3:0') + '</div></td>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Prüfungsnote</div><div class="anl-noten-val">' + esc(sch.pruefungsnote || '') + '</div></td>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Endnote<sup>2)</sup></div><div class="anl-noten-val">' + esc(sch.endnote || '') + '</div></td>';
+  h += '<td style="width:59mm;" class="anl-noten-sig"><div class="anl-noten-lbl">Datum, Unterschrift</div>';
+  h += '<div style="display:flex;align-items:center;justify-content:center;gap:2mm;height:6mm;">';
+  h += '<span style="font-size:6.5pt;white-space:nowrap;">' + esc((S.deckblatt && S.deckblatt.vorsitzAufAllen !== false) ? datumDisplay(S.datum) : '') + '</span>';
+  h += anlSigImg((S.deckblatt && S.deckblatt.vorsitzAufAllen !== false) ? (S.deckblatt.sigVorsitz || '') : '', 18, 80);
+  h += '</div></td>';
+  h += '</tr></table>';
+
+  h += '</div>'; // end anl-student-block
+  return h;
+}
+
+/* ───── ANL5: Doppelseite (2 Prüflinge pro A4) ───── */
+function anl5DoublePage(sch1, sch2, idx1, schuljahr) {
+  var h = '<div class="anl-page">';
+  h += '<div class="anl-anlage-nr">Anlage 5<br>(zu Ziffer II)</div>';
+
+  // Schüler 1
+  h += '<div class="anl-stud-titel-box"><div class="anl-stud-titel"><b>Mündliche Prüfung im Fach</b>' + anlUl(fachAnzeige(), 200) + '</div></div>';
+  h += _anl5StudentSection(sch1, idx1, false);
+
+  if (sch2) {
+    // zweite Titel-Box ohne margin → schließt nahtlos an Schüler 1 an
+    h += '<div class="anl-stud-titel-box" style="margin-top:0;border-top:none;"><div class="anl-stud-titel"><b>Mündliche Prüfung im Fach</b>' + anlUl(fachAnzeige(), 200) + '</div></div>';
+    h += _anl5StudentSection(sch2, idx1 + 1, false);
+  }
+
+  // Fußnoten am unteren Rand (absolut positioniert)
+  h += '<div class="anl-fn-bottom">';
+  h += '<div class="anl-fn"><sup>1)</sup> gemäß § 42 oder § 48 Absatz 2 SOOSA, auch soweit auf diesen verwiesen wird</div>';
+  h += '<div class="anl-fn"><sup>2)</sup> vorläufige Endnote, wenn nach § 42 oder § 48 Absatz 2 SOOSA, auch soweit auf diesen verwiesen wird, eine zusätzliche mündliche Prüfung abgelegt werden soll</div>';
+  h += '</div>';
+
+  h += '</div>';
+  return h;
+}
+
+/* ───── ANL4: Einzelseite (1 Prüfling pro A4 — Englisch praktisch) ───── */
+function anl4StudentPage(sch, idx, schuljahr) {
+  var h = '<div class="anl-page">';
+  h += '<div class="anl-anlage-nr">Anlage 4<br>(zu Ziffer II)</div>';
+  h += '<div class="anl-stud-titel-box"><div class="anl-stud-titel"><b>Praktische Prüfung im Fach Englisch</b>' + anlUl(' ', 0) + '</div></div>';
+
+  // Bei ANL4 ist der Block größer (volle Seite) — wir nutzen die gleiche Section,
+  // die Block-Höhe wird im CSS für ANL4 separat per Inline-Style überschrieben.
+  h += '<div class="anl-student-block" style="height:232mm;">';
+
+  // Header-Tabelle: Lfd.Nr | Name | Vorber/Beginn/Ende
+  h += '<table class="anl-stud-tbl">';
+  var bgVal = (sch.pruefungsart && sch.pruefungsart.bg) || sch.bg || 'RS';
+  var bgHS = bgVal === 'HS';
+  var zmp = !!(sch.pruefungsart && sch.pruefungsart.zmp);
+  var name = [sch.name, sch.vorname].filter(Boolean).join(', ') || '';
+  h += '<tr class="anl-stud-tbl-hdr"><th class="lfd-col"><div class="hdr-lbl">Lfd. Nr.</div></th><th class="name-col"><div class="hdr-lbl">Name, Vorname des Prüflings</div></th>';
+  h += '<th class="right-col"><div class="right-row"><span class="lbl">Vorbereitungszeit:</span><span class="val-unit">' + anlUl(sch.vorbBeginn || '', 0) + 'Minuten</span></div></th></tr>';
+  h += '<tr>';
+  h += '<td class="lfd-col"><div class="lfd-val">' + (idx + 1) + '</div></td>';
+  h += '<td class="name-col"><div class="name-val">' + esc(name) + '</div></td>';
+  h += '<td class="right-col">';
+  h += '<div class="right-row"><span class="lbl">Beginn der Prüfung:</span><span class="val-unit">' + anlUl(sch.pruefBeginn || '', 0) + 'Uhr</span></div>';
+  h += '<div class="right-row"><span class="lbl">Ende der Prüfung:</span><span class="val-unit">' + anlUl(sch.pruefEnde || '', 0) + 'Uhr</span></div>';
+  h += '</td>';
+  h += '</tr>';
+  h += '</table>';
+
+  h += '<div class="anl-erwerb-box">';
+  h += '<div class="anl-erwerb-row"><span class="anl-erwerb-lbl">Erwerb des:</span><span class="anl-erwerb-text">Hauptschulabschlusses und qualifizierenden Hauptschulabschlusses</span><span class="anl-erwerb-cb">' + anlCb(bgHS) + '</span></div>';
+  h += '<div class="anl-erwerb-row"><span class="anl-erwerb-lbl"></span><span class="anl-erwerb-text">Realschulabschlusses</span><span class="anl-erwerb-cb">' + anlCb(!bgHS) + '</span></div>';
+  h += '</div>';
+
+  h += '<div class="anl-zmp-box">';
+  h += '<span class="anl-zmp-text">Es handelt sich um eine zusätzliche mündliche Prüfung<sup>1)</sup>.</span>';
+  h += '<span class="anl-zmp-cb">' + anlCb(zmp) + '</span>';
+  h += '</div>';
+
+  h += '<div class="anl-aufg-box">';
+  h += '<div class="anl-aufg-label">Aufgabenstellung / Angaben zum Verlauf:</div>';
+  if (sch.notizenModus === 'draw' && sch.notizenCanvas && sch.notizenCanvas.length > 100) {
+    h += '<img src="' + sch.notizenCanvas + '" style="width:100%;height:auto;max-height:130mm;display:block;">';
+  } else {
+    h += '<div class="anl-aufg-text">' + esc(sch.notizen || '') + '</div>';
+  }
+  h += '</div>';
+
+  h += '<table class="anl-noten-tbl"><tr>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Jahresnote</div><div class="anl-noten-val">' + esc(sch.jahresnote || '') + '</div></td>';
+  h += '<td style="width:37mm;"><div class="anl-noten-lbl">Stimmenverhältnis<br>bei der Abstimmung</div><div class="anl-noten-val">' + esc(sch.stimmverhaeltnis || '3:0') + '</div></td>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Prüfungsnote</div><div class="anl-noten-val">' + esc(sch.pruefungsnote || '') + '</div></td>';
+  h += '<td style="width:29mm;"><div class="anl-noten-lbl">Endnote<sup>2)</sup></div><div class="anl-noten-val">' + esc(sch.endnote || '') + '</div></td>';
+  h += '<td style="width:59mm;" class="anl-noten-sig"><div class="anl-noten-lbl">Datum, Unterschrift</div>';
+  h += '<div style="display:flex;align-items:center;justify-content:center;gap:2mm;height:6mm;">';
+  h += '<span style="font-size:6.5pt;white-space:nowrap;">' + esc((S.deckblatt && S.deckblatt.vorsitzAufAllen !== false) ? datumDisplay(S.datum) : '') + '</span>';
+  h += anlSigImg((S.deckblatt && S.deckblatt.vorsitzAufAllen !== false) ? (S.deckblatt.sigVorsitz || '') : '', 18, 80);
+  h += '</div></td>';
+  h += '</tr></table>';
+
+  h += '</div>'; // end anl-student-block
+
+  // Fußnoten
+  h += '<div class="anl-fn-bottom">';
+  h += '<div class="anl-fn"><sup>1)</sup> gemäß § 42 oder § 48 Absatz 2 SOOSA, auch soweit auf diesen verwiesen wird</div>';
+  h += '<div class="anl-fn"><sup>2)</sup> vorläufige Endnote, wenn nach § 42 oder § 48 Absatz 2 SOOSA, auch soweit auf diesen verwiesen wird, eine zusätzliche mündliche Prüfung abgelegt werden soll</div>';
+  h += '</div>';
+
+  h += '</div>';
+  return h;
+}
+
+const FACH_NAMEN = {
+  'DE':'Deutsch','MA':'Mathematik','EN':'Englisch','PH':'Physik','CH':'Chemie',
+  'BIO':'Biologie','BI':'Biologie','GEO':'Geografie','GE':'Geschichte','GK':'Gemeinschaftskunde',
+  'ETH':'Ethik','RE':'Religion','KU':'Kunst','MU':'Musik','SP':'Sport',
+  'WTH':'Wirtschaft-Technik-Haushalt/Soziales','TC':'Technik/Computer','INF':'Informatik',
+  'FR':'Französisch','RU':'Russisch','LA':'Latein','SK':'Sozialkunde','AW':'Arbeitslehre'
+};
+function fachAnzeige() {
+  var k = (S.kuerzel || '').trim();
+  var f = (S.fach || '').trim();
+  var key = (k || f).toUpperCase();
+  var name = FACH_NAMEN[key];
+  if (name) return name + ' (' + (k || f) + ')';
+  if (f && k && f.toUpperCase() !== k.toUpperCase()) return f + ' (' + k + ')';
+  return f || k || '';
+}
+
+function buildAnlPrint() {
+  // collectFormData nur wenn Formular-DOM existiert (nicht vom Abschluss-Screen aus)
+  var _fs = document.getElementById('scr-form');
+  if (_fs && _fs.classList.contains('active')) collectFormData();
+  var d = S.deckblatt || {};
+  var schuljahr = d.schuljahr || SCHULJAHR_DEFAULT;
+  var isEN = (S.typ === 'en-praktisch' || S.typ === 'en_praktisch');
+  var anlNr = isEN ? 4 : 5;
+  var html = anlCoverPage(anlNr, d, schuljahr, isEN);
+  var sch = S.schueler || [];
+  if (isEN) {
+    // Anlage 4 (Englisch-Praktisch): 1 Prüfling pro Seite
+    sch.forEach(function(s, idx) { html += anl4StudentPage(s, idx, schuljahr); });
+  } else {
+    // Anlage 5 (mündlich): 2 Prüflinge pro Seite, fortlaufend nummeriert
+    for (var i = 0; i < sch.length; i += 2) {
+      html += anl5DoublePage(sch[i], sch[i + 1], i, schuljahr);
+    }
+  }
+  document.getElementById('print-area').innerHTML = html;
+}
+
+function buildNotenliste() {
+  var _fs = document.getElementById('scr-form');
+  if (_fs && _fs.classList.contains('active')) collectFormData();
+  var schuljahr = (S.deckblatt && S.deckblatt.schuljahr) || SCHULJAHR_DEFAULT;
+  // FIX: Wert in <select id="man-typ"> ist 'en-praktisch' (Bindestrich), nicht Unterstrich
+  var isEN = (S.typ === 'en-praktisch' || S.typ === 'en_praktisch');
+  var html = '<div class="anl-page">';
+  html += '<div style="font-size:13pt;font-weight:bold;margin-bottom:4px;">' + (isEN ? 'Notenliste &mdash; Englisch praktisch' : 'Notenliste &mdash; m&#252;ndliche Pr&#252;fung') + '</div>';
+  html += '<div style="font-size:9pt;margin-bottom:2px;">Schuljahr ' + esc(schuljahr) + ' &mdash; ' + esc(SCHOOL) + '</div>';
+  html += '<div style="font-size:9pt;margin-bottom:12px;">' + esc(S.fach || '') + ' | ' + datumDisplay(S.datum) + ' | Vorsitz: ' + esc(S.vorsitz || '') + '</div>';
+  html += '<table class="anl-noten-tbl-full"><tr><th>Nr.</th><th>Name, Vorname</th><th>Klasse</th><th>BG</th><th>Jahresnote</th><th>Pr&#252;fungsnote</th><th>Endnote</th></tr>';
+  (S.schueler || []).forEach(function(sch, idx) {
+    var nm = [sch.name, sch.vorname].filter(Boolean).join(', ');
+    html += '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td>' + esc(nm) + '</td><td>' + esc(sch.klasse || '') + '</td><td>' + esc(sch.bg || '') + '</td><td style="text-align:center;">' + esc(sch.jahresnote || '') + '</td><td style="text-align:center;">' + esc(sch.pruefungsnote || '') + '</td><td style="text-align:center;font-weight:bold;">' + esc(sch.endnote || '') + '</td></tr>';
+  });
+  html += '</table><div style="margin-top:24px;border-top:1px solid #000;padding-top:4px;font-size:7.5pt;">Datum, Unterschrift Vorsitzender</div></div>';
+  document.getElementById('print-area').innerHTML = html;
+}
+
+/**
+ * Unterschrift vor PDF-Render verdicken UND in höherer Auflösung rendern.
+ * 2-stufig:
+ *   Stufe 1: Offset-Draw-Dilatation in nativer Auflösung (~80 drawImages)
+ *            → füllt Lücken, verdickt Striche
+ *   Stufe 2: 3× Hochskalieren mit smooth bilinear interpolation
+ *            → html2canvas hat anschließend genug Pixel zum sauberen
+ *              Downsampling → keine Treppen mehr
+ */
+async function _thickenSigForPdf(dataUrl, baseRadius) {
+  baseRadius = baseRadius || 5;
+  if (!dataUrl || dataUrl.length < 100) return dataUrl;
+
+  // Bild zuverlässig laden
+  const img = new Image();
+  img.src = dataUrl;
+  await new Promise(function(resolve) {
+    if (img.complete && img.naturalWidth > 0) { resolve(); return; }
+    img.onload = resolve;
+    img.onerror = resolve;
+  });
+  const w0 = img.naturalWidth, h0 = img.naturalHeight;
+  if (!w0 || !h0) return dataUrl;
+
+  // Hi-Res-Quelle (Super-Sampling): bereits scharf und in der gewählten Strichstärke.
+  // KEINE Nachbearbeitung → kein Schatten/Ghosting (das war die Ursache des "Bewegungseffekts").
+  if (w0 >= 1000) return dataUrl;
+
+  // Legacy Lo-Res (<1000px): nur sauber hochskalieren mit Interpolation (kein Offset-Ghosting)
+  try {
+    const scale = 3;
+    const cv = document.createElement('canvas');
+    cv.width = w0 * scale; cv.height = h0 * scale;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    return cv.toDataURL('image/png');
+  } catch (e) {
+    return dataUrl;
+  }
+}
+
+/**
+ * PDF blob speichern – iOS-aware:
+ *   1) iOS + sicherer Kontext (HTTPS/localhost): Web Share API → "In Dateien sichern"
+ *   2) iOS + HTTP (z.B. LernSax-Webseite, Zertifikat deckt Schul-Subdomain nicht ab):
+ *      navigator.share NICHT verfügbar, Anchor-download wird von iOS-Safari ignoriert →
+ *      PDF im (im Klick-Moment vorab geöffneten) Tab anzeigen; Nutzer speichert über
+ *      Safari-Teilen-Button → "In Dateien sichern".
+ *   3) Desktop: klassischer Anchor-Download.
+ * preTab: im Klick-Handler via window.open('') vorab geöffnetes Tab (umgeht Popup-Blocker).
+ */
+async function _savePdfBlob(blob, fname, preTab, shareExtra, forceDownload) {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // (1) iOS + sicherer Kontext → echtes "In Dateien sichern" (forceDownload überspringt das → für mailto-Weg)
+  if (!forceDownload && isIOS && window.isSecureContext && navigator.canShare) {
+    try {
+      const file = new File([blob], fname, { type: 'application/pdf' });
+      if (navigator.canShare({ files: [file] })) {
+        if (preTab && !preTab.closed) preTab.close();  // vorab geöffnetes Tab nicht nötig
+        var _shareData = { files: [file], title: fname };
+        if (shareExtra) {
+          if (shareExtra.title) _shareData.title = shareExtra.title;  // Betreff (Best-Effort, iOS Mail oft ignoriert)
+          if (shareExtra.text)  _shareData.text  = shareExtra.text;   // Mailtext (Best-Effort)
+        }
+        await navigator.share(_shareData);
+        return;
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') { if (preTab && !preTab.closed) preTab.close(); return; }
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+
+  // (2) iOS ohne sicheren Kontext (HTTP) → PDF im vorab geöffneten Tab anzeigen
+  if (isIOS) {
+    if (preTab && !preTab.closed) {
+      preTab.location.href = url;
+    } else {
+      window.open(url, '_blank');  // Fallback (kann vom Popup-Blocker erwischt werden)
+    }
+    setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+    return;
+  }
+
+  // (3) Desktop (Mac/Windows/Linux): klassischer Anchor-Download in den Download-Ordner
+  if (preTab && !preTab.closed) preTab.close();
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function() {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+async function downloadAnlPDF(mode, btn, mailMode) {
+  // Bibliotheken prüfen
+  if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+    alert('PDF-Bibliotheken werden noch geladen — bitte 2 Sekunden warten und nochmal versuchen.');
+    return;
+  }
+
+  // iOS-Tab JETZT (im Klick-Moment, vor jedem await) öffnen – sonst blockiert Safari
+  // window.open als Popup. Nur nötig wenn KEIN sicherer Kontext (HTTP, z.B. LernSax):
+  // dann zeigt _savePdfBlob das fertige PDF in diesem Tab an.
+  var _isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var _preTab = null;
+  if (_isIOS && !(window.isSecureContext && navigator.canShare)) {
+    _preTab = window.open('', '_blank');
+    if (_preTab) {
+      try {
+        _preTab.document.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF wird erstellt…</title></head><body style="font-family:-apple-system,sans-serif;padding:24px;color:#333;font-size:17px;">PDF wird erstellt — einen Moment…<br><br>Danach oben rechts auf <b>Teilen</b> → <b>„In Dateien sichern"</b>.</body></html>');
+      } catch (e) {}
+    }
+  }
+
+  // Button-Status während Generierung
+  const originalLabel = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> PDF wird erstellt…';
+  }
+
+  try {
+    // Print-HTML aufbauen (wie beim Drucken)
+    if (mode === 'protokoll') buildAnlPrint();
+    else if (mode === 'noten') buildNotenliste();
+
+    // Print-area sichtbar machen für html2canvas (off-screen, unsichtbar)
+    const printArea = document.getElementById('print-area');
+    const oldStyle = printArea.getAttribute('style') || '';
+    printArea.setAttribute('style',
+      'display:block !important; position:fixed; left:0; top:0; ' +
+      'z-index:-1; opacity:0; pointer-events:none; background:#fff;');
+
+    // Browser-Layout-Pause
+    await new Promise(r => setTimeout(r, 150));
+
+    // Unterschriften vor-verdicken (umgeht html2canvas SVG-Filter-Bug)
+    // WICHTIG: nach src-Zuweisung await decode() — sonst rendert html2canvas
+    // auf langsamen Geräten (iPad) das alte Bild bevor das neue dekodiert ist.
+    const sigImgs = printArea.querySelectorAll('.anl-sig-img');
+    for (const sigImg of sigImgs) {
+      sigImg.style.filter = 'none';  // SVG-Filter deaktivieren
+      const thicker = await _thickenSigForPdf(sigImg.src, 6);
+      sigImg.src = thicker;
+      // Warten bis das verdickte Bild im DOM fertig dekodiert ist
+      try { await sigImg.decode(); } catch (e) {}
+    }
+    // Zusätzlicher Puffer für Browser-Layout-Update
+    await new Promise(r => setTimeout(r, 150));
+
+    // jsPDF Setup
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+      compress: true
+    });
+
+    // Jede .anl-page rendern und als JPEG einbetten
+    const pages = printArea.querySelectorAll('.anl-page');
+    for (let i = 0; i < pages.length; i++) {
+      const canvas = await html2canvas(pages[i], {
+        scale: 3,                  // 3× für feines Rendering (statt 2×)
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: 794,          // 210mm in CSS-Pixeln @ 96dpi
+        width: pages[i].offsetWidth,
+        height: pages[i].offsetHeight,
+        imageTimeout: 15000        // mehr Zeit für Bild-Decoding (iPad langsamer)
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+
+    // Print-area Style zurücksetzen
+    printArea.setAttribute('style', oldStyle);
+
+    // Dateiname zusammenbauen
+    const isEN = (S.typ === 'en_praktisch');
+    const anlNr = isEN ? 4 : 5;
+    const datum = (S.datum || '').replace(/[^0-9]/g, '').slice(0, 8);
+    const fach = (S.fach || 'Protokoll').replace(/[^\w_-]/g, '_').slice(0, 30);
+    const prefix = mode === 'noten' ? 'Notenliste' : ('Anlage' + anlNr);
+    var _pRolle = (S.deckblatt && S.deckblatt.protokollRolle) || 'vorsitz';
+    var _pName = _pRolle === 'pruefer' ? S.pruefer : (_pRolle === 'beisitzer' ? S.beisitzer : S.vorsitz);
+    _pName = (_pName || '').split(/[\/,]/)[0].trim().replace(/[^\wäöüÄÖÜß-]/g, '_').slice(0, 20);
+    const fname = prefix + '_' + fach + (datum ? '_' + datum : '') + (_pName ? '_Prot-' + _pName : '') + '.pdf';
+
+    // Speichern + (bei mailMode) Mail öffnen.
+    var _canShareNow = _isIOS && window.isSecureContext && navigator.canShare;
+    if (mailMode && _canShareNow) {
+      // iOS + HTTPS: PDF hängt übers Teilen-Sheet automatisch an (Empfänger via Zwischenablage einsetzen)
+      await _savePdfBlob(pdf.output('blob'), fname, _preTab, { title: _mailSubject(), text: MAIL_BODY });
+    } else if (mailMode) {
+      // Mac / iOS ohne HTTPS: PDF speichern (Download bzw. Tab) + mailto-Entwurf öffnen.
+      // Empfänger + Betreff + Text sind vorbelegt; die PDF muss manuell angehängt werden
+      // (ein Datei-Anhang lässt sich client-seitig ohne Teilen-Sheet nicht setzen).
+      await _savePdfBlob(pdf.output('blob'), fname, _preTab, null, true);
+      var _mailto = 'mailto:' + encodeURIComponent(MAIL_TO)
+                  + '?subject=' + encodeURIComponent(_mailSubject())
+                  + '&body=' + encodeURIComponent(MAIL_BODY);
+      setTimeout(function () { try { window.location.href = _mailto; } catch (e) {} }, 350);
+    } else {
+      await _savePdfBlob(pdf.output('blob'), fname, _preTab);
+    }
+
+  } catch (e) {
+    if (_preTab && !_preTab.closed) _preTab.close();  // leeres Tab bei Fehler schließen
+    alert('PDF-Erstellung fehlgeschlagen: ' + (e.message || e));
+    console.error('PDF error:', e);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalLabel;
+    }
+  }
+}
+
+function doPrint(mode) {
+  if (mode === 'protokoll') buildAnlPrint();
+  else if (mode === 'noten') buildNotenliste();
+  setTimeout(function() { window.print(); }, 100);
+}
+
+/* ================================================================
+   SETTINGS
+   ================================================================ */
+function openSettings() {
+  const saved = localStorage.getItem(NAME_KEY) || '';
+  document.getElementById('settings-name').value = saved;
+  openModal('modal-settings');
+}
+
+function saveSettings() {
+  const name = document.getElementById('settings-name').value.trim();
+  if (name) localStorage.setItem(NAME_KEY, name);
+  closeModal('modal-settings');
+}
+
+function confirmDeleteAll() {
+  showConfirm(
+    'Alle Daten loeschen?',
+    'Hiermit werden alle gespeicherten Daten, der Entwurf und die Anmeldung geloescht. Diese Aktion kann nicht rueckgaengig gemacht werden!',
+    () => {
+      localStorage.clear();
+      S = {}; slots = [null, null, null]; activeSlot = 0; _addingSlot = false;
+      closeModal('modal-settings');
+      show('scr-lock');
+    },
+    'Löschen',
+    true
+  );
+}
+
+/* ================================================================
+   HOME / CONFIRM DIALOG
+   ================================================================ */
+function confirmGoHome() {
+  showConfirm(
+    'Zurueck zum Menue?',
+    'Nicht gespeicherte Aenderungen gehen verloren. Der Entwurf wurde zuletzt automatisch gespeichert.',
+    () => { show('scr-menu'); }
+  );
+}
+
+function showConfirm(title, message, onOk, okLabel, isDanger) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  const okBtn = document.getElementById('confirm-ok');
+  okBtn.textContent = okLabel || 'Bestaetigen';
+  okBtn.className = 'btn ' + (isDanger ? 'btn-red' : 'btn-primary');
+  okBtn.onclick = function() {
+    closeModal('modal-confirm');
+    if (onOk) onOk();
+  };
+  openModal('modal-confirm');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+/* ================================================================
+   PROTOKOLL PER MAIL  (Teilen-Sheet + Zieladresse in Zwischenablage)
+   ----------------------------------------------------------------
+   iOS-Realitaet: ein Tap erlaubt nur EINE Rechte-Aktion. Darum wird die
+   Zieladresse beim 1. Tap ("Per Mail") kopiert und das Teilen erst beim
+   2. Tap ("Bestaetigen") ausgeloest. Anhang haengt automatisch; Betreff/
+   Text sind Best-Effort (iOS Mail uebernimmt sie bei Datei-Anhang oft nicht).
+   ================================================================ */
+// Betreff beginnt IMMER mit "Prüfungsprotokoll" (Postfach-Filter), dann Fach + Datum.
+function _mailSubject() {
+  var fach = (S && (S.fach || S.kuerzel)) || '';
+  var datum = (S && S.datum) ? datumDisplay(S.datum) : '';
+  var tail = [fach, datum].filter(Boolean).join(', ');
+  return MAIL_SUBJECT_PREFIX + (tail ? ' — ' + tail : '');
+}
+
+function _copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { _copyFallback(text); });
+      return;
+    }
+  } catch (e) {}
+  _copyFallback(text);
+}
+function _copyFallback(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    if (ta.select) ta.select();
+    if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+    if (document.execCommand) document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) { console.warn('Clipboard-Fallback fehlgeschlagen:', e); }
+}
+
+// Tap auf "Per Mail": Empfänger/Betreff zeigen + Hinweis je nach Weg.
+// iOS+HTTPS → Teilen-Sheet (Auto-Anhang), Adresse in Zwischenablage; sonst → mailto-Entwurf.
+function openMailDialog() {
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var willShare = isIOS && window.isSecureContext && navigator.canShare;
+  var toEl = document.getElementById('mail-dlg-to');
+  if (toEl) toEl.textContent = MAIL_TO;
+  var subjEl = document.getElementById('mail-dlg-subject');
+  if (subjEl) subjEl.textContent = _mailSubject();
+  var hintEl = document.getElementById('mail-dlg-hint');
+  if (hintEl) {
+    if (willShare) {
+      _copyToClipboard(MAIL_TO);
+      hintEl.innerHTML = '<i class="fa-solid fa-paper-plane" style="color:var(--primary)"></i> Beim <b>Teilen</b> die <b>Mail</b>-App wählen — die PDF hängt automatisch an. Die Adresse ist <b>kopiert</b>: im <b>An</b>-Feld lang antippen → <b>Einsetzen</b>, dann senden.';
+    } else {
+      hintEl.innerHTML = '<i class="fa-solid fa-paper-plane" style="color:var(--primary)"></i> Es öffnet sich ein <b>Mail-Entwurf</b> (Empfänger + Betreff schon gesetzt). Die <b>PDF wird gespeichert</b> (Mac: Download-Ordner; iPad: im Tab → <b>Teilen</b> → „In Dateien sichern") — bitte im Entwurf <b>anhängen</b> und senden.';
+    }
+  }
+  openModal('modal-mailproto');
+}
+
+// Schritt 2 (Tap auf "Bestaetigen"): PDF erzeugen + via Teilen-Sheet an Mail uebergeben.
+function confirmMailSend() {
+  closeModal('modal-mailproto');
+  downloadAnlPDF('protokoll', document.getElementById('btn-mail-send'), true);
+}
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function datumDisplay(jjjjmmtt) {
+  if (!jjjjmmtt) return '';
+  const s = String(jjjjmmtt).replace(/\D/g, '');
+  if (s.length === 8) {
+    return s.slice(6,8) + '.' + s.slice(4,6) + '.' + s.slice(0,4);
+  }
+  return jjjjmmtt;
+}
+
+function formatDateISO(iso) {
+  if (!iso) return '';
+  const parts = iso.split('-');
+  if (parts.length === 3) return parts[2] + '.' + parts[1] + '.' + parts[0];
+  return iso;
+}
+
+function todayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  const d = String(now.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + d;
+}
+
+function todayJJMMTT() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  const d = String(now.getDate()).padStart(2,'0');
+  return '' + y + m + d;
+}
+
+function esc(s) {
+  if (s === undefined || s === null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
