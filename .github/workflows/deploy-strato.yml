@@ -44,6 +44,11 @@ jobs:
           local-dir: ./
           dry-run: ${{ inputs.dry_run == true }}
           # Diese Dateien gehören ins Repository, aber nicht auf den Webserver.
+          #
+          # Der zweite Block schützt LIVE-DATEN auf dem Server: Dateien, die die
+          # Anwendung im Betrieb selbst schreibt, dürfen nie vom Repository-Stand
+          # überschrieben werden. Betrifft SQLite-Datenbanken, JSON-Ablagen,
+          # Uploads, Logs und die Server-Konfiguration mit den Zugangsdaten.
           exclude: |
             **/.git*
             **/.git*/**
@@ -51,3 +56,12 @@ jobs:
             **/node_modules/**
             DEPLOYMENT.md
             README.md
+            **/*.sqlite
+            **/*.sqlite3
+            **/*.db
+            **/data/**
+            **/uploads/**
+            **/logs/**
+            **/*.log
+            **/config.local.php
+            **/.env

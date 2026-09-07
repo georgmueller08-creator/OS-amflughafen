@@ -129,3 +129,47 @@ git push origin main        # löst automatisch das Deployment aus
 Ab diesem Zeitpunkt gilt: **Nichts mehr direkt per FTP auf dem Server ändern.**
 Sonst laufen die Stände wieder auseinander und der nächste Deploy überschreibt
 die manuelle Änderung.
+
+---
+
+## Datenbank und Live-Daten
+
+**Grundregel: Das Repository versioniert Programmcode und Datenbank-*Struktur*,
+niemals die erfassten Daten.**
+
+Bei einer MySQL-Datenbank auf STRATO ist das automatisch gegeben: Die Daten
+liegen auf dem Datenbankserver, nicht im Web-Verzeichnis. Der `db/`-Ordner
+enthält dann `.sql`-Dateien mit `CREATE TABLE …` – also das Schema. Ein Deploy
+ersetzt Programmdateien und lässt die Datenbank unberührt.
+
+Anders bei SQLite (`*.db`, `*.sqlite`) oder Ablagen als JSON/CSV: Dort *sind*
+die Daten Dateien. Ohne Schutz würde ein Deploy sie mit dem Repository-Stand
+überschreiben und die erfassten Protokolle vernichten. Der Workflow schließt
+solche Pfade deshalb ausdrücklich vom Upload aus (Block `exclude`).
+
+**Vor dem ersten Deploy prüfen:** Schreibt die Anwendung Dateien im
+Web-Verzeichnis – Uploads, Logs, generierte PDFs, Ablagen? Solche Pfade müssen
+in `exclude` stehen. Im Zweifel den Trockenlauf aus Schritt 3 nutzen: Er listet
+jede Datei auf, die überschrieben würde.
+
+### Zugangsdaten zur Datenbank
+
+Die Datei mit Host, Benutzer und Passwort der MySQL-Datenbank gehört **nicht**
+ins Repository – auch nicht in ein privates. Bewährtes Vorgehen:
+
+1. Im Repository liegt eine Vorlage ohne echte Werte, z. B. `config.sample.php`
+2. Auf dem Server liegt die echte `config.local.php`, einmalig per FTP angelegt
+3. `config.local.php` steht in `exclude` und wird von keinem Deploy angefasst
+
+### Struktur sichern
+
+Ein Schema-Export gehört ins Repository, ein Datenexport nicht:
+
+```bash
+# nur Struktur - versionierbar
+mysqldump --no-data -u BENUTZER -p DATENBANK > db/schema.sql
+```
+
+Ein vollständiger Dump mit echten Protokolldaten enthält voraussichtlich
+personenbezogene Daten. Der gehört in ein Backup, nicht in die
+Versionsverwaltung.

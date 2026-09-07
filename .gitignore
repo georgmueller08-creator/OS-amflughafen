@@ -14,3 +14,15 @@ node_modules/
 *.env
 .env*
 ftp-credentials*
+
+# Live-Daten - gehoeren nie ins Repository
+*.sqlite
+*.sqlite3
+*.db
+data/
+uploads/
+logs/
+*.log
+
+# Echte Konfiguration - nur die Vorlage wird versioniert
+config.local.php
