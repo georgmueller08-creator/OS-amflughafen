@@ -173,3 +173,24 @@ mysqldump --no-data -u BENUTZER -p DATENBANK > db/schema.sql
 Ein vollständiger Dump mit echten Protokolldaten enthält voraussichtlich
 personenbezogene Daten. Der gehört in ein Backup, nicht in die
 Versionsverwaltung.
+
+### Schemaänderungen bei MySQL
+
+Das Deployment überträgt **nur Dateien**. Es führt kein SQL aus. Braucht eine
+Codeänderung eine neue Spalte oder Tabelle, läuft der neue Code sonst gegen ein
+altes Schema und die Anwendung bricht.
+
+Ablauf bei einer Schemaänderung:
+
+1. Änderung als Datei im Repository ablegen, z. B.
+   `db/migrations/2026-09-07-spalte-unterschrift.sql`
+2. Datenbank sichern: STRATO-Kundenlogin → phpMyAdmin → *Exportieren*
+3. Das SQL in phpMyAdmin ausführen (*SQL*-Reiter)
+4. **Erst danach** den Code pushen
+
+Die Reihenfolge ist wichtig: Erst das Schema erweitern, dann den Code, der es
+nutzt. Umgekehrt entsteht ein Zeitfenster, in dem die Anwendung Fehler wirft.
+
+Vor dem allerersten Deploy in jedem Fall einmal die vollständige Datenbank
+exportieren und sichern - unabhängig davon, dass das Deployment sie nicht
+anfasst.
