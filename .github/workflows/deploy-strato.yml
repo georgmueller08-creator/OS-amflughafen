@@ -1,0 +1,53 @@
+name: Deploy zu STRATO
+
+# Lädt den Inhalt des Repositories per FTPS auf das STRATO-Webhosting.
+#
+# WICHTIG vor der ersten scharfen Ausführung:
+#   Der Stand im Repository muss dem Stand auf dem Server entsprechen oder
+#   neuer sein. Sonst überschreibt der Deploy neuere Dateien auf dem Server.
+#   Siehe DEPLOYMENT.md, Schritt 1.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Nur simulieren (nichts hochladen)"
+        type: boolean
+        default: true
+
+# Verhindert, dass zwei Deploys gleichzeitig auf den Server schreiben.
+concurrency:
+  group: deploy-strato
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Per FTPS zu STRATO hochladen
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Zielverzeichnis auf dem Server, muss mit / enden.
+          # Über Repository-Variable FTP_SERVER_DIR anpassbar, Standard: ./
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          local-dir: ./
+          dry-run: ${{ inputs.dry_run == true }}
+          # Diese Dateien gehören ins Repository, aber nicht auf den Webserver.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            DEPLOYMENT.md
+            README.md

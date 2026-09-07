@@ -1,0 +1,16 @@
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+
+# Abhängigkeiten / Build
+node_modules/
+
+# Zugangsdaten - niemals ins Repository
+*.env
+.env*
+ftp-credentials*
